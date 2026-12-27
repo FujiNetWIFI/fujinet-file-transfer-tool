@@ -1,0 +1,25 @@
+# the tag dialog twice, a step at a time
+settle
+type w
+settle
+shot keys-1
+press BKSP
+type *.BIN
+shot keys-2
+press ENTER
+settle
+shot keys-3
+type w
+settle
+shot keys-4
+press BKSP
+type EMPTY.DAT
+shot keys-5
+press ENTER
+settle
+shot keys-6
+type l
+settle
+shot keys-7-drives
+press ESC
+settle

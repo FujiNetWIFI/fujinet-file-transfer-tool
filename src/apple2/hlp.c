@@ -1,0 +1,4 @@
+/* The help viewer stays in the program; its text is in overlays (ovl.c). */
+#define hlp_show hlp_show_core
+
+#include "../ext/help.c"

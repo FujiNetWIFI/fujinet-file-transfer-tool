@@ -1,0 +1,78 @@
+# directories: make one, copy into it, copy it out as a tree, bring a tree
+# in from the card, delete one
+wait 600
+settle
+type n
+settle
+type stuff
+press RETURN
+settle
+shot dirs-1-made
+type g
+settle
+press CLEAR
+type /FT/STUFF/
+press RETURN
+settle
+# the card's readme.txt into /FT/STUFF/
+press TAB
+settle
+type w
+settle
+press CLEAR
+type readme.txt
+press RETURN
+settle
+type c
+settle
+shot dirs-2-ask
+press RETURN
+settle
+press TAB
+settle
+shot dirs-3-copied-in
+# back up; STUFF is the last entry: tag it, tree out to the card's many/
+type u
+settle
+press PGDN
+press SPACE
+type c
+settle
+press CLEAR
+type SD:///many/
+press RETURN
+settle
+shot dirs-4-tree-out
+# the card's tree/ (fifth entry) to /FT/
+press TAB
+settle
+press PGUP DOWN DOWN DOWN DOWN SPACE
+type c
+settle
+press RETURN
+settle
+press TAB
+settle
+shot dirs-5-tree-in
+# into TREE and DEEP to see them
+type g
+settle
+press CLEAR
+type /FT/TREE/DEEP/
+press RETURN
+settle
+shot dirs-6-deep
+type g
+settle
+press CLEAR
+type /FT/
+press RETURN
+settle
+# delete STUFF (the entry before the last) and all in it
+press PGDN UP SPACE
+type d
+settle
+shot dirs-7-delete-ask
+type y
+settle
+shot dirs-8-deleted

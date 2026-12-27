@@ -1,0 +1,201 @@
+# Help for FujiNet File Transfer. tools/mkhelp.py wraps it to a screen's
+# width. "@name" starts a topic, "* " an item, a blank line a paragraph.
+# {NAME} is a key's name on the platform being built. A line starting
+# "%atari " is for that platform only.
+
+@main
+FILE TRANSFER
+
+Two panes, each a place: a disk on this computer or anything the FujiNet
+reaches. {TAB} moves between them. Files go from the pane you are in to the
+other one.
+
+* Arrows: move. {ENTER}: open a directory, or copy a file.
+* U or {BKSP}: up to the parent directory.
+* Space: tag or untag. W and X: tag or untag by wildcard. I: swap the
+  tags.
+* C: copy. M: move. D: delete. The tagged entries, or the one under the
+  cursor when none are tagged.
+* R: rename. N: new directory.
+* G: go to a typed path or URL.
+* B: bookmarks. L: local drives.
+* F: filter, show only names that match.
+* S: scan, read the directory again.
+* E: copy text files with their line ends changed to suit the other side,
+  or every file byte for byte (as it starts out).
+* T: terminal.
+* Q: quit.
+
+Remote places are URLs: TNFS://host/dir/ FTP://host/ SMB://host/share/
+SD:/// (the FujiNet's card) and more. Sizes of remote files are rounded.
+
+{HELP} gives help wherever you are.
+%apple2
+%apple2 ON THE APPLE II
+%apple2
+%apple2 The left arrow goes up a directory, and rubs out when you type.
+%apple2 Ctrl-K and Ctrl-J are up and down; Ctrl-P and Ctrl-N move a page.
+%apple2 Ctrl-X empties a line you are typing. L lists the volumes on line.
+%apple2
+%apple2 A file's type goes with it. Copied out, a file whose name does not
+%apple2 say what it is gets its type added: HELLO, a BASIC program, becomes
+%apple2 HELLO#FC0801. Copied in, that name becomes HELLO again, a BASIC
+%apple2 program. A plain name's type comes from how it ends (.SYSTEM, .TXT,
+%apple2 .BAS, .SHK), or it is a binary file.
+%h89
+%h89 ON THE H89
+%h89
+%h89 The function keys: f1 help, f2 bookmarks, f3 go, f4 copy, f5 move, BLUE the
+%h89 terminal, RED delete, GRAY quit. On the keypad the arrows move, HOME goes to
+%h89 the top and IL to the end, DC and DL move a page, IC tags, and ERASE
+%h89 empties a line you are typing.
+%h89
+%h89 In the terminal the screen is the far end's, an H19 as ever; BLUE comes
+%h89 back to the panes and GRAY hangs up.
+%h89
+%h89 A place on this computer is a drive: A: under CP/M, SY0: under HDOS. Sizes
+%h89 there are whole records (CP/M) or sectors (HDOS).
+%msdos
+%msdos ON THE PC
+%msdos
+%msdos The function keys along the bottom do what the letters do: F2 bookmarks,
+%msdos F3 go, F4 filter, F5 copy, F6 move, F7 new directory, F8 delete, F9
+%msdos terminal, F10 quit. Ins tags like Space. Ctrl-Y or Ctrl-Backspace
+%msdos empties a line you are typing.
+%msdos
+%msdos Remote places need FUJINET.SYS loaded from CONFIG.SYS. Without it both
+%msdos panes are disks on this computer.
+%adam
+%adam ON THE ADAM
+%adam
+%adam The SmartKeys do what they say; MOVE, COPY, DELETE, INSERT (tag) and WILD
+%adam CARD (tag by wildcard) are what their names say too. CLEAR empties a line
+%adam you are typing and UNDO is ESC. CONTROL with an up or down arrow moves a
+%adam page, with left to the top, with right to the end.
+%adam
+%adam The terminal, the swap file and a copy from one remote place to another
+%adam take turns with one of the FujiNet's two channels: a job that needs it
+%adam hangs the terminal up.
+%eos
+%eos Disks are D1: to D4:, tapes T1: and T2:. A file's type is shown after a
+%eos dot: HELLO.A is text or BASIC, GAME.H has a header, SETUP.2 is a program
+%eos for EOS. A long name copied in is cut to ten letters and a type.
+%cpm
+%cpm A place on this computer is a drive, A: and on. Sizes there are whole
+%cpm records of 128 bytes.
+%osi
+%osi ON THE CHALLENGER 1P
+%osi
+%osi Keys: , and . move, < and > move a page, LINE FEED changes pane. In a
+%osi list or a line you are typing CTRL-E, X, S and D move. CTRL-U empties a
+%osi line. Let SHIFT LOCK up for small letters. Without color a * is the
+%osi cursor on a tagged entry.
+%osi
+%osi Local places are OS-65D V3 disks in drives A: and B:. FT's own disk
+%osi stays in A: parts of the program come off it as they are needed.
+%osi
+%osi A file is whole tracks, 2K each, with a name of six letters. A new one
+%osi goes on the longest run of free tracks; one that does not fit stops the
+%osi copy.
+%osi
+%osi A list holds some 500 names. When it says it was cut short, F with a
+%osi pattern shows the ones you want.
+%atari
+%atari ON THE ATARI
+%atari
+%atari The arrow keys work with or without CONTROL. SELECT changes pane, START
+%atari copies, OPTION opens the terminal. A joystick moves the cursor and its
+%atari button tags. The inverse-video key is Help too, for keyboards with no
+%atari HELP key.
+%atari
+%atari FT.OVL must be on the disk the program came from; it is read when a
+%atari command, Help or the terminal is first used.
+%atari
+%atari Under SpartaDOS the colored bars go plain while a disk is in use and
+%atari come back when the work is done.
+
+@copy
+COPY AND MOVE
+
+The line shows where the entries will go: the other pane's place. Press
+{ENTER} to accept it, or change it first: type a path or URL, {CLEAR}
+empties the line, {TAB} picks a bookmark.
+
+A tagged directory is copied with everything in it, when the destination
+has directories.
+
+A name the destination cannot hold is shortened to fit.
+
+Files are copied byte for byte. For text, press E on the main screen
+first: line ends are then changed between this computer's and the far
+end's (LF, or CR LF) as files cross.
+
+When a file is already there: O writes over it, S skips it, A writes over
+all, N skips all, Esc stops.
+
+Esc during a copy stops it; the unfinished file is removed. Entries lose
+their tag as they are done, so a second C carries on with the rest.
+
+@path
+PLACES
+
+A local place is a drive and directory, written the way this computer's
+DOS writes it.
+
+A remote place is a URL: the kind of server, its name, a directory.
+
+* TNFS://host/dir/
+* FTP://host/dir/  SFTP://host/dir/
+* SMB://host/share/dir/  NFS://host/dir/
+* HTTP://host/dir/  HTTPS://host/dir/
+* SD:///dir/  the FujiNet's own card
+
+End with a wildcard to show only some files: TNFS://host/disks/*.ATR
+
+If the server wants a login you are asked for it.
+
+{TAB} picks a bookmark, {CLEAR} empties the line.
+
+@marks
+BOOKMARKS
+
+Places you keep by name. {ENTER} goes to the one under the cursor.
+
+* A: add the active pane's place.
+* D: delete the bookmark under the cursor.
+
+Names starting with > are the hosts set up in CONFIG; they are always
+listed and cannot be deleted here.
+
+Bookmarks are kept on the FujiNet's SD card, in /FujiNet/ft. With no card
+they are kept on this computer's disk.
+
+@tags
+WILDCARDS
+
+* stands for any run of characters, ? for any one. Several patterns may be
+given with commas between: *.ATR,*.XEX
+
+Capitals and small letters count as the same. *.* matches every name.
+
+F filters a pane by pattern. W tags the files that match, X untags them.
+Directories are always shown, and are tagged only with Space.
+
+@term
+TERMINAL
+
+A plain terminal for a quick look at a server. Give a host, or a URL such
+as TELNET://host:23 or SSH://host.
+
+* {BACK}: back to the panes. The connection stays open; T returns to it.
+* {END}: hang up.
+
+It shows text as it comes: no cursor movement, no colors.
+
+@name
+NAMES
+
+Type the name and press {ENTER}; Esc leaves things as they were.
+
+On this computer's disks a name that does not fit the DOS is shortened and
+put in capitals. Remote names are kept as typed.

@@ -1,0 +1,53 @@
+# a directory of 300 long names: more than memory holds, so pages go to
+# the card. Then the terminal, against the rig's own echo server.
+wait 120
+coldstart
+untildl 06d8 3600
+settle
+press SELECT
+settle
+type ==
+press RETURN
+settle
+shot swap-1-many
+type >
+settle
+shot swap-2-end
+type W
+settle
+press CLEAR
+type *7*
+press RETURN
+settle
+shot swap-3-tagged
+type <
+settle
+shot swap-4-home
+type T
+settle
+type TCP://127.0.0.1:2323
+shot term-1-ask
+press RETURN
+wait 240
+shot term-2-banner
+send HELLO
+hit RETURN
+wait 120
+shot term-3-echo
+option 1
+wait 5
+option 0
+wait 60
+settle
+shot term-4-panes
+press OPTION
+wait 120
+send AGAIN
+wait 120
+shot term-5-back
+start 1
+wait 5
+start 0
+wait 120
+settle
+shot term-6-hung-up

@@ -1,0 +1,6 @@
+# boot, let the program come up, and look
+wait 120
+coldstart
+untildl 06d8 3600
+wait 600
+shot start

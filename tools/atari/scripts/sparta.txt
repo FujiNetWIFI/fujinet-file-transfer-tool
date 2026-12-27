@@ -1,0 +1,61 @@
+# SpartaDOS 3.2d on D1:, the program on D2: (a DOS 2.5 disk)
+wait 120
+coldstart
+wait 1500
+shot sparta-0-prompt
+send D2:FT
+hit RETURN
+untildl 06d8 5400
+settle
+shot sparta-1-start
+type N
+settle
+type STUFF
+press RETURN
+settle
+shot sparta-2-made
+press RETURN
+settle
+# the card's readme.txt into D1:>STUFF>
+press SELECT
+settle
+type ======
+type C
+settle
+shot sparta-3-ask
+press RETURN
+settle
+press SELECT
+settle
+shot sparta-4-copied-in
+# and back out under another name's place: to SD:///many/
+type =
+type C
+settle
+press CLEAR
+poke 2be 0
+type SD:///many/
+poke 2be 40
+press RETURN
+settle
+type U
+settle
+shot sparta-5-up
+# the other drive, the DOS 2.5 disk, through Sparta
+type L
+settle
+type =
+shot sparta-6-drives
+press RETURN
+settle
+shot sparta-7-d2
+press HELP
+settle
+shot sparta-8-help
+press ESC
+settle
+type Q
+settle
+type Y
+wait 300
+shot sparta-9-quit

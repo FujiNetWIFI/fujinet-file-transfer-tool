@@ -1,0 +1,69 @@
+# directories: make one, copy into it, copy it out as a tree, bring a tree
+# in from the card, delete it
+settle
+press F7
+settle
+type stuff
+press ENTER
+settle
+shot dirs-1-made
+press ENTER
+settle
+# the card's readme.txt into A:\STUFF\
+press TAB
+settle
+type w
+settle
+press BKSP
+type readme.txt
+press ENTER
+settle
+type c
+settle
+shot dirs-2-ask
+press ENTER
+settle
+press TAB
+settle
+shot dirs-3-copied-in
+# back up, tag STUFF (the first entry: directories come first), tree out
+type u
+settle
+press HOME INS
+type c
+settle
+press CLEAR
+type SD:///many/
+press ENTER
+settle
+shot dirs-4-tree-out
+# the card's tree/ (fifth entry) to A:\
+press TAB
+settle
+press HOME DOWN DOWN DOWN DOWN INS
+type c
+settle
+press ENTER
+settle
+press TAB
+settle
+shot dirs-5-tree-in
+# into TREE and DEEP to see them
+press HOME DOWN ENTER
+settle
+shot dirs-6-tree
+press DOWN ENTER
+settle
+shot dirs-7-deep
+type u
+settle
+type u
+settle
+# delete STUFF (the first entry) and all in it; TREE stays for the checks
+press HOME INS
+press F8
+settle
+shot dirs-8-delete-ask
+type y
+settle
+shot dirs-9-deleted

@@ -1,0 +1,27 @@
+# do the control keys arrive?
+wait 600
+settle
+press DOWN DOWN
+shot keys-1-down
+press HELP
+settle
+shot keys-2-help
+press ESC
+settle
+type c
+settle
+shot keys-3-copy
+press CLEAR
+type /WORK/
+shot keys-4-typed
+press ESC
+settle
+press TAB
+settle
+press PGDN
+shot keys-5-tab
+press BACK
+settle
+shot keys-6-term
+press ESC
+settle

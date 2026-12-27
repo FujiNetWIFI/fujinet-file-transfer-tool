@@ -1,0 +1,67 @@
+# a TNFS server (the rig's own tnfsd, serving a copy of the card's tree):
+# go there by URL, copy both ways, rename, delete and make on the server
+wait 120
+coldstart
+untildl 06d8 3600
+settle
+press SELECT
+settle
+type G
+settle
+press CLEAR
+type TNFS://127.0.0.1/
+press RETURN
+settle
+shot tnfs-1-root
+# into games (the first entry), bring jumpman.xex down to the disk
+press RETURN
+settle
+type ==
+type C
+settle
+press RETURN
+settle
+shot tnfs-2-down
+# the disk's GAME.COM up into games
+press SELECT
+settle
+type <=====
+type C
+settle
+press RETURN
+settle
+shot tnfs-3-up
+# on the server: rename the first file, delete jump* by tag, make a directory
+press SELECT
+settle
+type <=
+type R
+settle
+press CLEAR
+poke 2be 0
+type cat.atr
+poke 2be 40
+press RETURN
+settle
+shot tnfs-4-renamed
+type W
+settle
+press CLEAR
+poke 2be 0
+type jump*
+poke 2be 40
+press RETURN
+settle
+type D
+settle
+type Y
+settle
+shot tnfs-5-deleted
+type N
+settle
+poke 2be 0
+type made here
+poke 2be 40
+press RETURN
+settle
+shot tnfs-6-mkdir

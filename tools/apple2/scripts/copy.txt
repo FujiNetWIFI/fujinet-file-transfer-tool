@@ -1,0 +1,138 @@
+# copies in every direction, then move, delete and rename
+# /FT: the boot disk with EMPTY.DAT GAME.BIN HELLO LETTER.TXT NOTES.TXT
+#      ONE.BIN S125.BIN S126.BIN     /WORK: empty     SD: tools/apple2/matrix.sh
+wait 600
+settle
+# tag *.BIN and HELLO, copy the five to the card: two take their type along
+type w
+settle
+press CLEAR
+type *.BIN
+press RETURN
+settle
+type w
+settle
+press CLEAR
+type HELLO
+press RETURN
+settle
+shot copy-1-tagged
+type c
+settle
+shot copy-2-ask
+press RETURN
+settle
+shot copy-3-up
+# the card's games/: a long name down to the disk
+press TAB
+settle
+type g
+settle
+press CLEAR
+type SD:///games/
+press RETURN
+settle
+type w
+settle
+press CLEAR
+type Alley*
+press RETURN
+settle
+type c
+settle
+press RETURN
+settle
+shot copy-4-down
+# card to card: jumpman.xex to SD:///tree/
+type w
+settle
+press CLEAR
+type jump*
+press RETURN
+settle
+type c
+settle
+press CLEAR
+type SD:///tree/
+press RETURN
+settle
+shot copy-5-card-to-card
+# a name with its type on it comes down as that kind of file
+type g
+settle
+press CLEAR
+type SD:///
+press RETURN
+settle
+type w
+settle
+press CLEAR
+type PROG*
+press RETURN
+settle
+type c
+settle
+press RETURN
+settle
+shot copy-6-typed-down
+# disk to disk: LETTER.TXT to /WORK/
+press TAB
+settle
+type w
+settle
+press CLEAR
+type LETTER.TXT
+press RETURN
+settle
+type c
+settle
+press CLEAR
+type /work/
+press RETURN
+settle
+shot copy-7-disk-to-disk
+# move NOTES.TXT to the card's games/
+type w
+settle
+press CLEAR
+type NOTES.TXT
+press RETURN
+settle
+type m
+settle
+press CLEAR
+type SD:///games/
+press RETURN
+settle
+shot copy-8-moved
+# delete S126.BIN
+type w
+settle
+press CLEAR
+type S126.BIN
+press RETURN
+settle
+type d
+settle
+type y
+settle
+shot copy-9-deleted
+# rename LETTER.TXT: filter down to it, rename, filter off
+type f
+settle
+type LETTER.TXT
+press RETURN
+settle
+press DOWN
+type r
+settle
+press CLEAR
+type memo.txt
+press RETURN
+settle
+type f
+settle
+press CLEAR
+press RETURN
+settle
+shot copy-10-renamed

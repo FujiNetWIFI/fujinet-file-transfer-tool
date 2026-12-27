@@ -1,0 +1,3 @@
+# boot, let the program come up, and look
+settle
+shot start

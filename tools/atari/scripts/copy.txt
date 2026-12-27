@@ -1,0 +1,82 @@
+# DOS 2.5: copies in every direction, then move, delete and rename.
+# D1: DOS.SYS DUP.SYS AUTORUN.SYS FT.OVL EMPTY.DAT GAME.COM LETTER.TXT
+#     NOTES.TXT ONE.BIN S125.BIN S126.BIN      SD: tools/atari/matrix.sh
+wait 120
+coldstart
+untildl 06d8 3600
+settle
+# tag *.BIN by wildcard and EMPTY.DAT by hand, copy the four to the card
+type W
+settle
+press CLEAR
+type *.BIN
+press RETURN
+settle
+type ====
+press SPACE
+settle
+shot copy-1-tagged
+type C
+settle
+press RETURN
+settle
+shot copy-2-up
+# the card's games/: a long name down to the disk
+press SELECT
+settle
+type =
+press RETURN
+settle
+type =
+type C
+settle
+shot copy-3-ask-down
+press RETURN
+settle
+shot copy-4-down
+# card to card: jumpman.xex to SD:///tree/
+type =
+type C
+settle
+press CLEAR
+poke 2be 0
+type SD:///tree/
+poke 2be 40
+press RETURN
+wait 300
+shot copy-5-card-to-card
+settle
+# disk to disk: LETTER.TXT to D2:
+press SELECT
+settle
+type <======
+type C
+settle
+press CLEAR
+type D2:
+press RETURN
+settle
+shot copy-6-disk-to-disk
+# move NOTES.TXT to the card's games/
+type <=======
+type M
+settle
+press RETURN
+settle
+shot copy-7-moved
+# delete GAME.COM
+type <=====
+type D
+settle
+type Y
+settle
+shot copy-8-deleted
+# rename LETTER.TXT
+type <=====
+type R
+settle
+press CLEAR
+type MEMO.TXT
+press RETURN
+settle
+shot copy-9-renamed

@@ -1,0 +1,106 @@
+# a walk through every screen, for the contact sheet
+settle
+shot 01-start
+press F3
+settle
+press ERASE
+type B:
+press RETURN
+settle
+type w
+settle
+press ERASE
+type LETTER.TXT
+press RETURN
+settle
+press F4
+settle
+shot 02-copy-ask
+press RETURN
+settle
+shot 03-copied
+press TAB
+settle
+shot 04-other-pane
+press DOWN RETURN
+settle
+shot 05-entered
+press F1
+settle
+shot 06-help
+press SPACE
+settle
+shot 07-help-2
+press ESC
+settle
+press DOWN
+press F4
+settle
+press F1
+settle
+shot 08-help-copy
+press ESC
+settle
+press ESC
+settle
+press F2
+settle
+shot 09-bookmarks
+type a
+settle
+type games
+shot 10-bookmark-add
+press RETURN
+settle
+shot 11-bookmark-added
+press ESC
+settle
+press F3
+settle
+shot 12-go
+press ESC
+settle
+press SPACE SPACE
+settle
+shot 13-tagged
+type w
+settle
+shot 14-tag-ask
+press ESC
+settle
+press RED
+settle
+shot 15-delete-ask
+press ESC
+settle
+press BLUE
+settle
+shot 16-terminal-ask
+press ESC
+settle
+type f
+settle
+shot 17-filter
+press ESC
+settle
+type l
+settle
+shot 18-drives
+press ESC
+settle
+type r
+settle
+shot 19-rename
+press ESC
+settle
+type n
+settle
+shot 20-no-directories
+press RETURN
+settle
+press GRAY
+settle
+shot 21-quit
+press ESC
+settle
+shot 22-end

@@ -1,0 +1,79 @@
+# a TNFS server (the rig's own tnfsd): go there by URL, copy both ways,
+# rename, delete and make on the server
+settle
+press F3
+settle
+press ERASE
+type b:
+press RETURN
+settle
+press TAB
+settle
+press F3
+settle
+press ERASE
+type TNFS://127.0.0.1/games/
+press RETURN
+settle
+shot tnfs-1-games
+type w
+settle
+press ERASE
+type jump*
+press RETURN
+settle
+press F4
+settle
+press RETURN
+settle
+shot tnfs-2-down
+press TAB
+settle
+type w
+settle
+press ERASE
+type GAME.COM
+press RETURN
+settle
+press F4
+settle
+press RETURN
+settle
+shot tnfs-3-up
+press TAB
+settle
+type f
+settle
+type Alley*
+press RETURN
+settle
+press DOWN
+type r
+settle
+press ERASE
+type cat.atr
+press RETURN
+settle
+type f
+settle
+press ERASE
+press RETURN
+settle
+shot tnfs-4-renamed
+type w
+settle
+press ERASE
+type jump*
+press RETURN
+settle
+press RED
+settle
+type y
+settle
+shot tnfs-5-deleted
+type n
+settle
+type made here
+press RETURN
+settle
+shot tnfs-6-mkdir

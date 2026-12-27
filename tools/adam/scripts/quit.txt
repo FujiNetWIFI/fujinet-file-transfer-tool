@@ -1,0 +1,7 @@
+# Q, yes: under CP/M its prompt comes back, under EOS the machine starts again
+settle
+type q
+settle
+type y
+wait 14000
+shot quit-1

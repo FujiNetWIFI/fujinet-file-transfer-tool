@@ -1,0 +1,5 @@
+# a II+ starts only a Disk II by itself: from BASIC, PR#7 boots the FujiNet
+wait 300
+send PR#7
+hit RETURN
+wait 600

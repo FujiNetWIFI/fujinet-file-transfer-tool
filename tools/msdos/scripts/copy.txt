@@ -1,0 +1,102 @@
+# copies in every direction, then move, delete and rename
+# A: the boot disk with EMPTY.DAT GAME.COM LETTER.TXT NOTES.TXT ONE.BIN
+#    S125.BIN S126.BIN      B: empty      SD: tools/msdos/matrix.sh
+settle
+# tag *.BIN by wildcard and EMPTY.DAT by name, copy the four to the card
+type w
+settle
+press BKSP
+type *.BIN
+press ENTER
+settle
+type w
+settle
+press BKSP
+type EMPTY.DAT
+press ENTER
+settle
+shot copy-1-tagged
+type c
+settle
+shot copy-2-ask
+press ENTER
+settle
+shot copy-3-up
+# the card's games/: a long name down to the disk
+press TAB
+settle
+press DOWN ENTER
+settle
+press DOWN
+type c
+settle
+press ENTER
+settle
+shot copy-4-down
+# card to card: jumpman.xex to SD:///tree/
+press DOWN
+type c
+settle
+press CLEAR
+type SD:///tree/
+press ENTER
+settle
+shot copy-5-card-to-card
+# disk to disk: LETTER.TXT to B:\
+press TAB
+settle
+type w
+settle
+press BKSP
+type LETTER.TXT
+press ENTER
+settle
+type c
+settle
+press CLEAR
+type b:
+press ENTER
+settle
+shot copy-6-disk-to-disk
+# move NOTES.TXT to the card's games/
+type w
+settle
+press BKSP
+type NOTES.TXT
+press ENTER
+settle
+type m
+settle
+press ENTER
+settle
+shot copy-7-moved
+# delete GAME.COM
+type w
+settle
+press BKSP
+type GAME.COM
+press ENTER
+settle
+press F8
+settle
+type y
+settle
+shot copy-8-deleted
+# rename LETTER.TXT: filter down to it, rename, filter off
+press F4
+settle
+type LETTER.TXT
+press ENTER
+settle
+type r
+settle
+press CLEAR
+type memo.txt
+press ENTER
+settle
+press F4
+settle
+press CLEAR
+press ENTER
+settle
+shot copy-9-renamed

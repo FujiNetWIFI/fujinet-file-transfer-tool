@@ -1,0 +1,99 @@
+# a walk through every screen, for the contact sheet
+wait 120
+coldstart
+untildl 06d8 3600
+settle
+shot 01-start
+type ====
+settle
+type C
+settle
+shot 02-copy-ask
+press RETURN
+wait 420
+shot 03-copying
+settle
+shot 04-copied
+press SELECT
+settle
+shot 05-other-pane
+type =
+press RETURN
+settle
+shot 06-entered
+type ?
+settle
+shot 07-help
+press SPACE
+settle
+shot 08-help-2
+press ESC
+settle
+type =
+type C
+settle
+keycode 39
+wait 5
+nokey
+settle
+shot 08-help-copy
+press ESC
+settle
+press ESC
+settle
+type B
+settle
+shot 09-bookmarks
+type A
+settle
+type GAMES
+shot 10-bookmark-add
+press RETURN
+settle
+shot 11-bookmark-added
+press ESC
+settle
+type G
+settle
+shot 12-go
+press ESC
+settle
+press SPACE SPACE
+settle
+shot 13-tagged
+type W
+settle
+shot 14-tag-ask
+press ESC
+settle
+type D
+settle
+shot 15-delete-ask
+press ESC
+settle
+type T
+settle
+shot 16-terminal-ask
+press ESC
+settle
+type F
+settle
+shot 17-filter
+press ESC
+settle
+type L
+settle
+shot 18-drives
+press ESC
+settle
+type R
+settle
+shot 19-rename
+press ESC
+settle
+type N
+settle
+shot 20-mkdir
+press ESC
+settle
+shot 21-end

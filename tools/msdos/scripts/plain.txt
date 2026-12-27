@@ -1,0 +1,20 @@
+# the main screen, a dialog and help: for a monochrome screen, and for a
+# machine with no FUJINET.SYS
+settle
+shot plain-1-start
+press DOWN DOWN INS
+type c
+settle
+shot plain-2-copy-ask
+press ESC
+settle
+press F1
+settle
+shot plain-3-help
+press ESC
+settle
+press F9
+settle
+shot plain-4-terminal
+press ESC
+settle

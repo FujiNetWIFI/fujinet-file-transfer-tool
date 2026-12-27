@@ -1,0 +1,30 @@
+# the main screen, a dialog, help, bookmarks: for a II+ and for a //e
+# without MouseText
+settle
+shot plain-1-start
+press DOWN DOWN DOWN SPACE
+type c
+settle
+shot plain-2-copy-ask
+press ESC
+settle
+press HELP
+settle
+shot plain-3-help
+press ESC
+settle
+press TAB
+settle
+shot plain-4-other-pane
+type b
+settle
+shot plain-5-bookmarks
+press ESC
+settle
+type w
+settle
+press CLEAR
+type *
+press RETURN
+settle
+shot plain-6-tagged

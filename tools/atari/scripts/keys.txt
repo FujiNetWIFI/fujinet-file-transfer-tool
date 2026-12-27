@@ -1,0 +1,35 @@
+# every sign the keyboard has, typed into a field and read back
+wait 120
+coldstart
+untildl 06d8 3600
+wait 300
+shot keys-0
+type h
+wait 60
+shot keys-1-h
+type G
+settle
+press CLEAR
+type abcdefghijklmnopqrstuvwxyz
+type 0123456789!"#$%&'()
+settle
+peek @ui_work 40
+shot keys-2
+press CLEAR
+type ABCDEFGHIJKLMNOPQRSTUVWXYZ
+type @*+-=,./:;<>?[]\^_|
+settle
+peek @ui_work 40
+shot keys-3
+press LEFT LEFT
+type x
+press BKSP
+press ESC
+settle
+press DOWN
+settle
+press HELP
+settle
+shot keys-4-help
+press ESC
+settle

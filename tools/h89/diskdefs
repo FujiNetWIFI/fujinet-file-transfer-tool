@@ -1,0 +1,14 @@
+# Heath CP/M 2.2 on an H17 disk, as z88dk-appmake's hz89 format writes it:
+# 40 tracks of ten 256-byte sectors, three of them for the system, 1K
+# blocks, 64 directory entries. For cpmtools (cpmls, cpmcp -f hz89), run
+# from this directory.
+diskdef hz89
+  seclen 256
+  tracks 40
+  sectrk 10
+  blocksize 1024
+  maxdir 64
+  skewtab 0,4,8,2,6,1,5,9,3,7
+  boottrk 3
+  os 2.2
+end

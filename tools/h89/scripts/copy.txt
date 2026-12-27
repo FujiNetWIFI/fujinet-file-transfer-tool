@@ -1,0 +1,116 @@
+# copies in every direction, then move, delete and rename
+# B: the program's disk with BIG.BIN GAME.COM LETTER.TXT NOTES.TXT ONE.BIN
+#    TWO.BIN      A: the CP/M boot disk      SD: tools/h89/matrix.sh
+settle
+press F3
+settle
+press ERASE
+type b:
+press RETURN
+settle
+# tag *.BIN, copy the three to the card
+type w
+settle
+press ERASE
+type *.BIN
+press RETURN
+settle
+shot copy-1-tagged
+press F4
+settle
+shot copy-2-ask
+press RETURN
+settle
+shot copy-3-up
+# the card's games/: a long name down to the disk
+press TAB
+settle
+press F3
+settle
+press ERASE
+type SD:///games/
+press RETURN
+settle
+type w
+settle
+press ERASE
+type Alley*
+press RETURN
+settle
+press F4
+settle
+press RETURN
+settle
+shot copy-4-down
+# card to card: jumpman.xex to SD:///tree/
+type w
+settle
+press ERASE
+type jump*
+press RETURN
+settle
+press F4
+settle
+press ERASE
+type SD:///tree/
+press RETURN
+settle
+shot copy-5-card-to-card
+# disk to disk: LETTER.TXT to A:
+press TAB
+settle
+type w
+settle
+press ERASE
+type LETTER.TXT
+press RETURN
+settle
+press F4
+settle
+press ERASE
+type a:
+press RETURN
+settle
+shot copy-6-disk-to-disk
+# move NOTES.TXT to the card's games/
+type w
+settle
+press ERASE
+type NOTES.TXT
+press RETURN
+settle
+press F5
+settle
+press RETURN
+settle
+shot copy-7-moved
+# delete TWO.BIN
+type w
+settle
+press ERASE
+type TWO.BIN
+press RETURN
+settle
+press RED
+settle
+type y
+settle
+shot copy-8-deleted
+# rename LETTER.TXT: filter down to it, rename, filter off
+type f
+settle
+type LETTER.TXT
+press RETURN
+settle
+type r
+settle
+press ERASE
+type memo.txt
+press RETURN
+settle
+type f
+settle
+press ERASE
+press RETURN
+settle
+shot copy-9-renamed

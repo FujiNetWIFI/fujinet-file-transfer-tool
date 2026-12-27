@@ -1,0 +1,4 @@
+# the first screen
+wait 600
+settle
+shot start

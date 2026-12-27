@@ -1,0 +1,28 @@
+**/*.jar
+**/*.po
+_libs/
+.vscode/
+
+# build artifacts
+build/
+_cache/
+r2r/
+
+.DS_Store
+
+*.dsk
+*.atr
+*.exe
+*.com
+
+*~
+*.orig
+*.rej
+
+# host tests
+tests/out/
+tools/atarisim/asim
+__pycache__/
+/tools/adam/adamrig
+/tools/apple2/a2rig
+/tools/apple2/a2rig.o

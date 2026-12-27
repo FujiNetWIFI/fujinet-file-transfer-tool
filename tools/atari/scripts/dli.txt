@@ -1,0 +1,13 @@
+# the main screen and a dialog, with every WSYNC and color store logged:
+# tools/atari/dlicheck.py reads dli.log for stores that land late
+wait 120
+coldstart
+untildl 06d8 3600
+settle
+dli dli.log
+wait 120
+type B
+settle
+wait 120
+dli off
+shot dli-bookmarks

@@ -1,0 +1,52 @@
+# the terminal, against the rig's echo server: in, back to the panes with
+# the line up, in again, hang up; then a job from one remote place to
+# another, which needs the terminal's channel
+settle
+press BLUE
+settle
+type TCP://127.0.0.1:2323
+shot term-1-ask
+press RETURN
+wait 4000
+shot term-2-banner
+send HELLO
+hit RETURN
+wait 3000
+shot term-3-echo
+hit BLUE
+settle
+shot term-4-panes
+press BLUE
+wait 2000
+send AGAIN
+hit RETURN
+wait 3000
+shot term-5-back
+hit BLUE
+settle
+press TAB
+settle
+press F3
+settle
+press ERASE
+type SD:///games/
+press RETURN
+settle
+type w
+settle
+press ERASE
+type jump*
+press RETURN
+settle
+press F4
+settle
+press ERASE
+type SD:///tree/
+press RETURN
+settle
+shot term-6-copied
+press BLUE
+settle
+shot term-7-hung-up
+press ESC
+settle

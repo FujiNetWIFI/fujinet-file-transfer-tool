@@ -1,0 +1,75 @@
+# MyDOS: directories. Make one, copy into it, copy it out as a tree, bring
+# a tree in from the card, delete it.
+wait 120
+coldstart
+untildl 06d8 3600
+settle
+shot mydos-1-start
+type N
+settle
+type GAMES
+press RETURN
+settle
+shot mydos-2-made
+press RETURN
+settle
+shot mydos-3-inside
+# the card's readme.txt into D1:GAMES:
+press SELECT
+settle
+type ======
+type C
+settle
+shot mydos-4-ask
+press RETURN
+settle
+press SELECT
+settle
+shot mydos-5-copied-in
+# back up, tag GAMES, copy it to SD:///many/ as a tree
+type U
+settle
+press SPACE
+type C
+settle
+press CLEAR
+poke 2be 0
+type SD:///many/
+poke 2be 40
+press RETURN
+settle
+shot mydos-6-tree-out
+# the card's tree/ to D1:
+press SELECT
+settle
+type <===
+press SPACE
+type C
+settle
+press RETURN
+settle
+press SELECT
+settle
+shot mydos-7-tree-in
+# into TREE and DEEP to see them
+type >
+press RETURN
+settle
+shot mydos-8-tree
+type ==
+press RETURN
+settle
+shot mydos-9-deep
+type U
+settle
+type U
+settle
+# delete TREE and all in it
+type >
+press SPACE
+type D
+settle
+shot mydos-10-delete-ask
+type Y
+settle
+shot mydos-11-deleted
