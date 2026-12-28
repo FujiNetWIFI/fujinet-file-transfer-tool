@@ -17,20 +17,22 @@
 
 #define FT_NAME_LEN 79
 #define FT_PATH_LEN 127
-#define STO_FRAMES 5
 #define STO_MAXPG  250
-#define XFER_BUF   1024         /* whole CP/M records, whole HDOS sectors */
-#define CPM_FILES  192          /* names of one drive kept for a listing */
 #define NET_RETRY  3            /* the card's bus has no second try of its own */
 #define NET_CHUNK  255          /* a listing is read this much at a time */
 
-#ifdef __HDOS__                 /* less room there: fewer pages in memory, help packed */
-#undef  STO_FRAMES
-#define STO_FRAMES 3
-#undef  XFER_BUF
-#define XFER_BUF   512
 #define HLP_WRAP   1
 #define HLP_BPE    1
+
+#ifdef __HDOS__
+#define STO_FRAMES 3
+#define XFER_BUF   512
+#else                           /* CP/M: what there is room for, at most these (mem.c) */
+#define XFER_BUF   1024
+#define MEM_HEAP   1
+#define LOC_CUTS   1            /* a small system may not hold all of a big disk's names */
+#define STO_FRAMES 12
+#define CPM_FILES  512          /* names of one drive kept for a listing */
 #endif
 
 #define NAV_KEYS   KEY_F2, 'B', KEY_F3, 'G', KEY_F4, 'C', KEY_F5, 'M', KEY_F8, 'D'

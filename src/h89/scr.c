@@ -14,6 +14,9 @@
 #include <stdlib.h>
 #include "ft.h"
 #include "con.h"
+#ifdef MEM_HEAP
+#include "mem.h"
+#endif
 
 #define ESC      0x1B
 #define REV      0x80
@@ -196,6 +199,9 @@ void scr_init(void)
             con_out((uint8_t) *ptr);
         exit(1);
     }
+#endif
+#ifdef MEM_HEAP
+    mem_init();
 #endif
     con_init();
     esc('G');                           /* graphics characters off */

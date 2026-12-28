@@ -25,7 +25,7 @@ from the pane you are in to the other one.
 | MS-DOS | `FT.EXE`, DOS 2.0 up, color or monochrome, with FUJINET.SYS or the FujiNet card's ROM | in testing |
 | MS-DOS, fujinet-nio firmware | an `FT.EXE` of its own, with fujinet-nio's FUJINET.SYS | in testing |
 | Apple II (ProDOS 8) | `FT.SYSTEM`, one file: II+, IIe, IIc, IIgs | in testing |
-| Heathkit H89 (CP/M 2.2, HDOS 2.0) | `FT.COM`; `FT.ABS` | in testing |
+| Heathkit H89 (CP/M 2.2, 52K or more; HDOS 2.0) | `FT.COM` and `FT.OVL`; `FT.ABS` | in testing |
 | Coleco Adam (EOS, CP/M 2.2) | `ft-eos.ddp`, `ft-eos.dsk` (they boot); `FT.COM`, `ft.dsk` | in testing |
 | OSI Challenger 1P (24 x 24, 48 x 12) | `ft.65d`, `ft-48.65d` | in testing |
 
@@ -115,10 +115,16 @@ a fujinet-lib checkout: `FNLIB_H89=dir`), then
 
     defoogi make h89-cpm h89-hdos
 
-for `r2r/h89-cpm/ft.com` (CP/M 2.2) and `r2r/h89-hdos/ft.abs` (HDOS 2.0;
+for `r2r/h89-cpm/ft.com` and `FT.OVL` (CP/M 2.2) and `r2r/h89-hdos/ft.abs` (HDOS 2.0;
 its overlays are in the same file, and it fits with the FujiNet's driver
-FN: loaded). After a header has changed, touch the sources: these two
-builds do not follow headers.
+FN: loaded). After a header or the Makefile's sizes have changed, remove
+`build/ft/h89-cpm` and `build/ft/h89-hdos`: these two builds follow neither.
+
+Under CP/M `FT.OVL` goes on the same disk as `FT.COM`, from the same build.
+FT needs a 52K system; it uses what a bigger one has for longer lists, and
+says so and leaves if there is too little. FNDISK, where it loads below the
+CCP, takes 4.25K of that. FT looks for `FT.OVL` on the drive it was started
+from, the current one and A:, and otherwise asks.
 
 **Coleco Adam:** `make adam-fnlib` once, on the host, then
 

@@ -36,11 +36,19 @@
 #endif
 
 /* a drive's files, sorted, each with the records its extents add up to */
+#ifdef MEM_HEAP                         /* room found at the start, up to CPM_FILES */
+#include "mem.h"
+#define dir  mem_dir
+#define DIRS mem_dirs
+#else
+#define DIRS CPM_FILES
 static struct {
     char     name[11];
     uint16_t recs;
 } dir[CPM_FILES];
+#endif
 static uint16_t dir_count, dir_next;
+static uint8_t dir_cut;                 /* there were more */
 
 static uint8_t fcb[2][36];
 static uint8_t part[2][RECORD];         /* a record being filled or handed out */
@@ -101,6 +109,7 @@ uint8_t loc_list_open(const char *path)
     uint8_t code, pos, was;
 
     dir_count = dir_next = 0;
+    dir_cut = 0;
     if (!to_fcb(ask, path) || !cpm_drive_ok((uint8_t) (ask[0] - 1)))
         return oops(E_DRIVE);
     /*
@@ -143,11 +152,13 @@ uint8_t loc_list_open(const char *path)
         if (!cmp) {
             if (recs > dir[low].recs)
                 dir[low].recs = recs;
-        } else if (dir_count < CPM_FILES) {
+        } else if (dir_count < DIRS) {
             memmove(&dir[low + 1], &dir[low], (dir_count - low) * sizeof(dir[0]));
             memcpy(dir[low].name, nam, 11);
             dir[low].recs = recs;
             ++dir_count;
+        } else {
+            dir_cut = 1;
         }
     }
     cpm_bdos(B_SELECT, was);
@@ -160,7 +171,7 @@ uint8_t loc_list_next(void)
     uint8_t pos, len = 0;
 
     if (dir_next >= dir_count)
-        return FT_EOF;
+        return dir_cut ? FT_E_FULL : FT_EOF;
     name = dir[dir_next].name;
     for (pos = 0; pos < 11; ++pos) {
         if (pos == 8 && name[8] != ' ')
@@ -185,7 +196,7 @@ void loc_list_close(void)
  * has not taken it up yet, it is selected once here and the old drive
  * selected back, for the reason loc_list_open gives.
  */
-static void take_up(uint8_t drive)
+void cpm_take_up(uint8_t drive)
 {
     uint16_t bit = 1;
     uint8_t was;
@@ -203,7 +214,7 @@ uint8_t loc_open(uint8_t hnd, const char *file, uint8_t mode)
 {
     if (!to_fcb(fcb[hnd], file))
         return FT_E_NAME;
-    take_up(fcb[hnd][0]);
+    cpm_take_up(fcb[hnd][0]);
     fill[hnd] = 0;
     wrote[hnd] = mode != FM_READ;
     if (mode == FM_READ) {
@@ -302,7 +313,7 @@ uint8_t loc_delete(const char *file)
 {
     if (!to_fcb(ask, file))
         return FT_E_NAME;
-    take_up(ask[0]);
+    cpm_take_up(ask[0]);
     return (uint8_t) cpm_bdos(B_DELETE, (int) ask) > 3 ? oops(E_NONE) : FT_OK;
 }
 
@@ -320,7 +331,7 @@ uint8_t loc_rename(const char *file, const char *name)
         return FT_E_NAME;
     memcpy(ask + 16, one, 16);
     ask[16] = 0;
-    take_up(ask[0]);
+    cpm_take_up(ask[0]);
     return (uint8_t) cpm_bdos(B_RENAME, (int) ask) > 3 ? oops(E_NONE) : FT_OK;
 }
 

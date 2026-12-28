@@ -23,8 +23,8 @@ FUJINET_LIB = 5.1.1
 # those modules in overlays and includes them from its own files.
 PLATFORM_COMBOS = \
   msdos+=ext \
-  h89-cpm+=h89,cpm,ext \
-  h89-hdos+=h89,hdos \
+  h89-cpm+=h89,h89ovl,cpm \
+  h89-hdos+=h89,h89ovl,hdos \
   adam+=adamhw,eos,ext \
   adam_cpm+=adamhw,cpm,ext
 
@@ -65,7 +65,24 @@ endif
 H89_LINK = -compiler=sdcc -m -pragma-define:CLIB_OPEN_MAX=0 \
            -pragma-define:CRT_ENABLE_STDIO=0 -pragma-define:CRT_ENABLE_COMMANDLINE=0
 CFLAGS_EXTRA_H89_CPM = -compiler=sdcc -SO2
-LDFLAGS_EXTRA_H89_CPM = $(H89_LINK)
+
+# CP/M: a program has from 100H to the BDOS, wherever that is: E006H in a
+# 64K system, 400H less for each K under that, 1100H less with FNDISK
+# below the CCP. So the same overlays as HDOS's are in FT.OVL, their window from
+# 100H (src/h89-cpm/ovl.c), then the program; the store's pages and a
+# drive's names get the rest, MEM_MIN bytes of it at the least (mem.c), and
+# the stack MEM_STACK (the rig measures it: 282 bytes were used). guard.asm turns the program away where that does not
+# fit. tools/h89/mkcpm.py makes FT.COM and FT.OVL, and checks that a CP/M of
+# CPM_LEAST K is enough.
+CPM_WIN = 0x0100
+CPM_OVL = 0x0980
+CPM_LEAST = 52
+CPM_DEFS = -DOVL_WIN=$(CPM_WIN) -DOVL_SIZE=$(CPM_OVL) -DMEM_MIN=3680 -DMEM_STACK=480
+CFLAGS_EXTRA_H89_CPM += $(CPM_DEFS)
+ASFLAGS_EXTRA_H89_CPM = $(CPM_DEFS)
+LDFLAGS_EXTRA_H89_CPM = $(H89_LINK) -pragma-define:CPM_BASE_ADDRESS=0 \
+    -pragma-define:CRT_ORG_CODE=$(shell printf '0x%X' $$(($(CPM_WIN) + $(CPM_OVL)))) \
+    -pragma-define:MMAP=-1 -Ca-Isrc/h89-cpm -pragma-define:OVL_WIN=$(CPM_WIN)
 
 # HDOS: a program has from 2280H to under HDOS, D090H with the FujiNet's
 # driver FN: loaded, so the parts a copy never waits on are overlays
@@ -125,9 +142,7 @@ help-text:
 	  BKSP=Backspace HELP=F1 CLEAR=Ctrl-Y BACK=F9 END=F10 PLAT=msdos
 	python3 tools/mkhelp.py 80 src/nio/helptext.inc TAB=Tab ENTER=Enter \
 	  BKSP=Backspace HELP=F1 CLEAR=Ctrl-Y BACK=F9 END=F10 PLAT=msdos,nio
-	python3 tools/mkhelp.py 80 src/h89-cpm/helptext.c TAB=TAB ENTER=RETURN \
-	  BKSP="BACK SPACE" HELP=f1 CLEAR=ERASE BACK=BLUE END=GRAY PLAT=h89
-	python3 tools/mkhelp.py --para --bpe 80 src/hdos/helptext.inc TAB=TAB ENTER=RETURN \
+	python3 tools/mkhelp.py --para --bpe 80 src/h89ovl/helptext.inc TAB=TAB ENTER=RETURN \
 	  BKSP="BACK SPACE" HELP=f1 CLEAR=ERASE BACK=BLUE END=GRAY PLAT=h89
 	python3 tools/mkhelp.py --ovl 3 --para --bpe 80 src/apple2/helptext.c TAB=Tab \
 	  ENTER=Return BKSP=Left-arrow HELP=Ctrl-W CLEAR=Ctrl-X BACK=Ctrl-] END=Ctrl-^ \
@@ -147,7 +162,7 @@ h89-hdos/executable-post::
 	  $$(($(HDOS_TOP) - $(HDOS_STACK)))
 
 h89-cpm/executable-post::
-	python3 tools/z80/trimcom.py r2r/h89-cpm/ft.com r2r/h89-cpm/ft.map
+	python3 tools/h89/mkcpm.py r2r/h89-cpm/ft $(CPM_OVL) $(CPM_LEAST) r2r/h89-cpm/FT.OVL
 adam_cpm/executable-post::
 	python3 tools/z80/trimcom.py r2r/adam_cpm/ft.com r2r/adam_cpm/ft.map
 

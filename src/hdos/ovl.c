@@ -10,7 +10,7 @@
  *   3  help text                             6  whole directories
  *
  * An overlay holds code and constants only; its variables are in the
- * program. tools/h89/mkhdos.py packs the file and fills in ovl_tab: each
+ * program (src/h89ovl). tools/h89/mkhdos.py packs the file and fills in ovl_tab: each
  * overlay's first sector in the file, and how many.
  */
 #include "ui.h"

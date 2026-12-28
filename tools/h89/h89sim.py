@@ -19,12 +19,15 @@ one command a line (# comments):
     settle              wait until the program wants a key
     shot NAME           OUTDIR/NAME.png (the H19's picture) and NAME.txt
     wait MS             let the machine run MS milliseconds
+    disk NAME           another disk in drive 2: b is the program's, any
+                        other name a copy of the boot disk
     debug COMMAND       one of the emulator's debugger's; its answer is printed
     peek SYMBOL [N]     print N bytes at a symbol of the map
 
 The machine is h89_session_run driven step by step through --stdin.
 H89SIM_RIG is fujinet-go-h89-desktop (~/Workspace/fujinet-go-h89-desktop-main),
-H89SIM_BOOT the boot disk. H89SIM_LIVE=1: no --warp (the terminal, which
+H89SIM_BOOT the boot disk. For CP/M, H89SIM_FNDISK=1 runs B:FNDISK first;
+H89SIM_SMALL=1: FT is to say there is no room for it, and CP/M to work on. H89SIM_LIVE=1: no --warp (the terminal, which
 waits on the network by the clock). After the run OUTDIR/home has the
 disks (boot.h8d, the program's disk as b.h8d) and data/fujinet/SD, the card.
 """
@@ -183,7 +186,16 @@ def main():
             machine.step("until A>")
             machine.step("wait 500")
             machine.step("prompt A>")
+            if os.environ.get("H89SIM_FNDISK"):
+                for step in ("type B:FNDISK\\r", "until Installed at", "wait 500", "prompt A>"):
+                    machine.step(step)
             machine.step("type %s\\r" % os.environ.get("H89SIM_RUN", "B:FT"))
+            if os.environ.get("H89SIM_SMALL"):          # (it is to say so, and leave a CP/M that works)
+                for step in ("until Not enough memory", "prompt A>", "type DIR\\r", "until MOVCPM17", "prompt A>"):
+                    machine.step(step)
+                shot("small")
+                print("DONE", file=sys.stderr)
+                return
         machine.step("until FujiNet File Transfer")     # (its variables mean nothing before)
         for line in open(script):
             count[0] += 1
@@ -206,6 +218,11 @@ def main():
                 shot(word[1])
             elif word[0] == "wait":
                 machine.step("wait " + word[1])
+            elif word[0] == "disk":
+                image = os.path.join(home, word[1] + ".h8d")
+                if not os.path.exists(image):
+                    shutil.copy(BOOT, image)
+                machine.step("disk h17:2=" + image)
             elif word[0] == "debug":
                 print("\n".join(machine.step(line)), file=sys.stderr)
             elif word[0] == "peek":
@@ -214,6 +231,14 @@ def main():
                     syms["_" + part[0]], int(part[1]) if len(part) > 1 else 1))), file=sys.stderr)
             else:
                 raise SystemExit("h89sim: unknown command: " + line)
+        if "STACK_ROOM" in syms:        # (guard.asm painted it)
+            low, high = machine.mem(6, 2)
+            room = syms["STACK_ROOM"]
+            left = []                   # (the debugger shows a little at a time)
+            while len(left) < room:
+                left += machine.mem(low + 256 * high - room + len(left), min(64, room - len(left)))
+            used = room - next((pos for pos, byte in enumerate(left) if byte != 0xA5), room)
+            print("STACK %d used of %d, BDOS at %02X%02X" % (used, room, high, low), file=sys.stderr)
         print("DONE", file=sys.stderr)
     finally:
         machine.close()

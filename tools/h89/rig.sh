@@ -9,7 +9,10 @@
 # HDOS 2.0 from SY0:, the program and the files on SY1:. SD: a
 # directory copied to the FujiNet's SD card. EXTRA: a command run in the
 # namespace first (a server for the tests). ASIS: an image to use as it is
-# for the program's disk (a published one). LIVE=1: real time (the
+# for the program's disk (a published one). For CP/M, MEM=56: a system of
+# that many K, made with MOVCPM17 and SYSGEN the first time and kept in
+# build/rig-boot/; FNDISK=1: fujinet-h89's FNDISK is loaded first (from
+# H89_TOOLS, its build directory); OVL: another file for FT.OVL, or "none". LIVE=1: real time (the
 # terminal). SCRIPT is tools/h89/h89sim.py's. After the run OUTDIR holds
 # the shots, a.h8d and b.h8d (the disks as the run left them) and sd/.
 set -euo pipefail
@@ -51,6 +54,16 @@ else
     # hz89 format)
     cp "$PROG" "$work/FT.COM"
     adds=
+    OVL=${OVL:-$HERE/r2r/h89-cpm/FT.OVL}
+    if [ "$OVL" != none ]; then cp "$OVL" "$work/FT.OVL"; adds="$adds -a FT.OVL"; fi
+    if [ -n "${FNDISK:-}" ]; then
+        cp "${H89_TOOLS:-$HOME/Workspace/fujinet-h89/build}/FNDISK.COM" "$work/FNDISK.COM"
+        adds="$adds -a FNDISK.COM"
+    fi
+    if [ "${MEM:-64}" != 64 ]; then
+        export H89SIM_BOOT=$HERE/build/rig-boot/cpm-$MEM.h8d
+        [ -f "$H89SIM_BOOT" ] || "$HERE/tools/h89/mkboot.sh" "$MEM" "$H89SIM_BOOT" "$RIGDIR"
+    fi
     if [ -n "${FILES:-}" ]; then
         for file in "$FILES"/*; do
             name=$(basename "$file" | tr a-z A-Z)
@@ -64,14 +77,14 @@ fi
 
 [ -n "${ASIS:-}" ] && cp "$ASIS" "$work/b.h8d"
 export HERE SCRIPT OUT MAP
-export EXTRA=${EXTRA:-} H89SIM_SD=${SD:-} H89SIM_LIVE=${LIVE:-}
+export EXTRA=${EXTRA:-} H89SIM_SD=${SD:-} H89SIM_LIVE=${LIVE:-} H89SIM_FNDISK=${FNDISK:-}
 unshare -rn bash -c '
     ip link set lo up
     extra=
     trap "kill \$extra 2>/dev/null; true" EXIT
     if [ -n "$EXTRA" ]; then bash -c "$EXTRA" > "$OUT/extra.log" 2>&1 & extra=$!; sleep 1; fi
     python3 "$HERE/tools/h89/h89sim.py" "$OUT/disk/b.h8d" "$MAP" "$SCRIPT" "$OUT" > "$OUT/run.log" 2>&1 || true
-    grep -v "^\[fujinet\]" "$OUT/run.log" | grep "STUCK\|DONE\|failed\|Error\|Traceback" | tail -5
+    grep -v "^\[fujinet\]" "$OUT/run.log" | grep "STUCK\|DONE\|STACK\|failed\|Error\|Traceback" | tail -5
 '
 cp "$OUT/home/boot.h8d" "$OUT/a.h8d"
 cp "$OUT/home/b.h8d" "$OUT/b.h8d"

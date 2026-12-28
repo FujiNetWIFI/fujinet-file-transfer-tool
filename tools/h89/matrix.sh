@@ -5,11 +5,11 @@
 #
 #   tools/h89/matrix.sh [cpm|hdos] [SCENARIO...]     (default: both, all)
 #
-# copy, swap (and the terminal), tnfs (against a tnfsd of the rig's own)
-# and tour (every screen, for the contact sheet). Results and screenshots:
+# copy, swap (and the terminal), tnfs (against a tnfsd of the rig's own),
+# tree (whole directories) and tour (every screen, for the contact sheet). Results and screenshots:
 # build/rig-out/h89-<system>-<scenario>/. Needs the builds (`make
 # h89-fnlib`, then `defoogi make h89-cpm h89-hdos`), cpmtools, and a built
-# fujinet-go-h89-desktop.
+# fujinet-go-h89-desktop. rig.sh's MEM and FNDISK work here too.
 #
 # Files there are whole records (CP/M, 128 bytes) or sectors (HDOS, 256):
 # a file copied in is its bytes and then ^Z (CP/M) or NUL (HDOS) to the
@@ -21,7 +21,7 @@ WORK=$HERE/build/rig-work-h89
 OUT=$HERE/build/rig-out
 SYSTEMS="cpm hdos"
 case "${1:-}" in cpm|hdos) SYSTEMS=$1; shift ;; esac
-ALL="copy swap tnfs tour"
+ALL="copy swap tnfs tree tour"
 RUN=${*:-$ALL}
 S=$HERE/tools/h89/scripts
 
@@ -33,7 +33,7 @@ open(sys.argv[1], 'wb').write(bytes(random.randrange(256) for _ in range(int(sys
 fresh() {   # the files a system's scenarios start from
     mkdir -p "$WORK"
     find "${WORK:?}" -mindepth 1 -delete
-    mkdir -p "$WORK/disk" "$WORK/card/games" "$WORK/card/many" "$WORK/card/lots" "$WORK/card/tree/deep" "$WORK/scripts"
+    mkdir -p "$WORK/disk" "$WORK/card/games" "$WORK/card/many" "$WORK/card/lots" "$WORK/card/tree/deep" "$WORK/card/zz" "$WORK/scripts"
     fill "$WORK/disk/big.bin" 3072;  fill "$WORK/disk/game.com" 2816
     fill "$WORK/disk/letter.txt" 768; fill "$WORK/disk/notes.txt" 1536
     fill "$WORK/disk/one.bin" 256;   fill "$WORK/disk/two.bin" 512
@@ -82,7 +82,7 @@ for sys in $SYSTEMS; do
         # (real time: run faster, the FujiNet's answers come too late for the H89)
         extra=
         case "$name" in
-            copy|tour) ;;
+            copy|tree|tour) ;;
             swap)  extra="python3 $HERE/tools/atari/echo.py" ;;
             tnfs)  extra="/usr/local/sbin/tnfsd $WORK/tnfs" ;;
             *) echo "unknown scenario: $name" >&2; exit 1 ;;
@@ -132,6 +132,10 @@ for sys in $SYSTEMS; do
             check "rename took the old name away" test ! -e "$g/Alley Cat (1983)(Synapse).atr"
             check "delete on TNFS, by tag" test ! -e "$g/jumpman.xex"
             check "new directory on TNFS" test -d "$g/made here"
+            ;;
+        tree)
+            check "a directory copied, and those in it" diff -r "$WORK/card/tree" "$o/sd/games/tree"
+            check "a directory deleted" test ! -e "$o/sd/zz"
             ;;
         tour)
             python3 "$HERE/tools/h89/sheet.py" "$o/sheet.png" "$o"/[0-9]*.png

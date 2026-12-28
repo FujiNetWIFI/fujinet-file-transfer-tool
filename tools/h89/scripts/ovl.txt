@@ -1,0 +1,23 @@
+# CP/M: FT.OVL's disk taken out, and put back when it is asked for
+settle
+press F2
+settle
+shot ovl-1-bookmarks
+press ESC
+settle
+disk other
+press F3
+settle
+shot ovl-2-asks
+press RETURN
+settle
+shot ovl-3-asks-again
+disk b
+type b
+settle
+shot ovl-4-go
+press ESC
+settle
+press F1
+settle
+shot ovl-5-help

@@ -1,0 +1,39 @@
+# whole directories: the card's tree/ copied into its games/, then the
+# last one, zz/, deleted
+settle
+press TAB
+settle
+type f
+settle
+type nothing
+press RETURN
+settle
+shot tree-1-only-directories
+press F4
+settle
+press ESC
+settle
+type w
+settle
+press ESC
+settle
+press DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN UP
+settle
+press SPACE
+settle
+shot tree-2-tagged
+press F4
+settle
+press ERASE
+type SD:///games/
+press RETURN
+settle
+shot tree-3-copied
+press DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN
+press SPACE
+settle
+press RED
+settle
+type y
+settle
+shot tree-4-deleted

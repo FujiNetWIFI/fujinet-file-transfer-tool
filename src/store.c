@@ -15,6 +15,18 @@
 ft_record rec;
 uint16_t sto_count[LST_COUNT];
 
+#ifdef MEM_HEAP                         /* pages found at the start, up to STO_FRAMES */
+#include "mem.h"
+#define frm_buf mem_frm
+#define FRAMES  mem_frms
+#define PAGES   mem_pags
+#define pag_next  mem_next
+#define pag_first mem_first
+#define pag_slot  mem_slot
+#define pag_frame mem_held
+#else
+#define FRAMES  STO_FRAMES
+#define PAGES   STO_MAXPG
 #ifdef BIG_BSS
 #pragma bss-name (push, BIG_BSS)
 #endif
@@ -22,15 +34,18 @@ static uint8_t  frm_buf[STO_FRAMES][STO_PAGE];
 #ifdef BIG_BSS
 #pragma bss-name (pop)
 #endif
+#endif
 static uint8_t  frm_page[STO_FRAMES];   /* page held, NONE = empty */
 static uint8_t  frm_dirty[STO_FRAMES];  /* differs from its swap copy */
 static uint8_t  frm_ref[STO_FRAMES];    /* used since the hand passed */
 static uint8_t  hand;
 
+#ifndef MEM_HEAP
 static uint8_t  pag_next[STO_MAXPG];    /* next page of the list, or free */
 static uint16_t pag_first[STO_MAXPG];   /* index of its first record */
 static uint8_t  pag_slot[STO_MAXPG];    /* place in the swap file */
 static uint8_t  pag_frame[STO_MAXPG];   /* frame holding it */
+#endif
 
 static uint8_t  lst_head[LST_COUNT];
 static uint8_t  lst_tail[LST_COUNT];
@@ -44,14 +59,14 @@ void sto_init(void)
 {
     uint8_t idx;
 
-    for (idx = 0; idx < STO_FRAMES; ++idx)
+    for (idx = 0; idx < FRAMES; ++idx)
         frm_page[idx] = NONE;
-    for (idx = 0; idx < STO_MAXPG; ++idx) {
+    for (idx = 0; idx < PAGES; ++idx) {
         pag_next[idx] = (uint8_t) (idx + 1);
         pag_slot[idx] = NONE;
         pag_frame[idx] = NONE;
     }
-    pag_next[STO_MAXPG - 1] = NONE;
+    pag_next[PAGES - 1] = NONE;
     free_head = 0;
     slot_next = 0;
     hand = 0;
@@ -70,13 +85,13 @@ static uint8_t frame_take(void)
 {
     uint8_t idx, tries, pag;
 
-    for (idx = 0; idx < STO_FRAMES; ++idx)
+    for (idx = 0; idx < FRAMES; ++idx)
         if (frm_page[idx] == NONE)
             return idx;
 
-    for (tries = 0; tries < 2 * STO_FRAMES; ++tries) {
+    for (tries = 0; tries < 2 * FRAMES; ++tries) {
         idx = hand;
-        if (++hand == STO_FRAMES)
+        if (++hand == FRAMES)
             hand = 0;
         if (frm_ref[idx]) {
             frm_ref[idx] = 0;

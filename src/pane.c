@@ -71,6 +71,12 @@ static uint8_t load_once(uint8_t pan)
             }
         }
         vfs_list_close(rem);
+#ifdef LOC_CUTS                         /* loc_list_next may have had to leave names out */
+        if (err == FT_E_FULL) {
+            ptr->state |= PAN_CUT;
+            err = FT_EOF;
+        }
+#endif
         if (err == FT_EOF)
             err = FT_OK;
     }
