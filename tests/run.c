@@ -11,12 +11,31 @@
 #include <sys/stat.h>
 #include <sys/wait.h>
 #include "ui.h"
+#ifdef NET_NIO
+#include "fakenio.h"
+#else
 #include "fakefn.h"
+#include "fujinet-network.h"
+#endif
 #include "hostloc.h"
 #include "hostscr.h"
-#include "fujinet-network.h"
 
 int ft_main(void);
+
+/* fujinet-nio lists directories first, the N: device all names together */
+#ifdef NET_NIO
+#define TO_GAMES "{DOWN}"               /* in the FujiNet's root */
+#define TO_LONG  "{DOWN}{DOWN}"         /* in pub: the long name, the directory */
+#define TO_DEEP  "{DOWN}"
+#define TO_AUTO  "{DOWN}{DOWN}{DOWN}"   /* in the root with New Folder added */
+#define HOST_URL "tnfs://host/"
+#else
+#define TO_GAMES "{DOWN}{DOWN}"
+#define TO_LONG  "{DOWN}"
+#define TO_DEEP  "{DOWN}{DOWN}"
+#define TO_AUTO  "{DOWN}{DOWN}"
+#define HOST_URL "TNFS://host/"
+#endif
 
 static int failures;
 
@@ -88,8 +107,13 @@ static void world(void)
     put_file("work/net/host/pub/deep/deeper/two.bin", 70000, 12);
     fake_root = "work/net";
     host_root = "work/loc";
+#ifdef NET_NIO                         /* (the FujiNet's own disk is always listed first) */
+    fake_slots[0] = "tnfs://host/";
+    fake_slots[1] = "sd0:/games";
+#else
     fake_slots[0] = "SD";
     fake_slots[1] = "host";
+#endif
 }
 
 /* run the program on a script until the script ends or the program quits */
@@ -110,7 +134,7 @@ static void t_start(void)
     check(scr_has("DOS.SYS"), "local file listed");
     check(!TWO_PANES || scr_has("autorun.atr"), "SD file listed");
     check(scr_has("D1:"), "local path shown");
-    check(scr_has("SD:///"), "remote path shown");
+    check(scr_has(NET_HOME), "remote path shown");
     /* the program's first dialog: what is typed has to show */
     play("G{CLEAR}ZQXJ{SHOT:field}");
     check(scr_has("ZQXJ"), "the first dialog's field shows what is typed");
@@ -123,9 +147,9 @@ static void t_nav(void)
     check(scr_has("D1:DOCS>"), "path shows DOCS");
     play("{ENTER}{DOWN}U{SHOT:nav3}");
     check(scr_has("GAME.COM"), "back at the top");
-    play("{TAB}{DOWN}{DOWN}{ENTER}{SHOT:nav4}");
+    play("{TAB}" TO_GAMES "{ENTER}{SHOT:nav4}");
     check(scr_has("jumpman.xex"), "entered games on SD");
-    check(scr_has("SD:///games/"), "remote path shows games");
+    check(scr_has(NET_HOME "games/"), "remote path shows games");
 }
 
 static void t_copy_up(void)
@@ -137,11 +161,12 @@ static void t_copy_up(void)
 
 static void t_copy_down(void)
 {
-    play("{TAB}G{CLEAR}tnfs://host/pub{ENTER}{SHOT:down1}{DOWN}C{SHOT:down2}{ENTER}{SHOT:down3}");
+    play("{TAB}G{CLEAR}tnfs://host/pub{ENTER}{SHOT:down1}" TO_LONG "C{SHOT:down2}{ENTER}{SHOT:down3}");
     check(same("work/net/host/pub/A Very Long File Name For Testing (v1.2).tar.gz",
                "work/loc/D1/AVERYLON.GZ"), "long remote name copied to an 8.3 name");
 }
 
+#ifndef NET_NIO
 /* a read that fails part way must not leave a short file behind as if all were well */
 static void t_lost_read(void)
 {
@@ -151,6 +176,90 @@ static void t_lost_read(void)
     check(size_of("work/loc/D1/AVERYLON.GZ") < 0, "no part of a file whose read failed is kept");
     check(scr_has("Timed out") || scr_has("Skip"), "the failure is shown");
 }
+#else
+static void t_lost_read(void)
+{
+    const char *there = "work/net/host/pub/A Very Long File Name For Testing (v1.2).tar.gz";
+    const char *here = "work/loc/D1/AVERYLON.GZ";
+    const char *copy = "{TAB}G{CLEAR}tnfs://host/pub{ENTER}{DOWN}{DOWN}C{ENTER}{SHOT:lost}";
+
+    play(copy);
+    check(same(there, here), "the copy, when all is well");
+    unlink(here);
+    fake_deaf = 1;
+    play(copy);
+    fake_deaf = 0;
+    check(size_of(here) < 0, "no part of a file whose read failed is kept");
+    check(scr_has("Timed out"), "the failure is shown");
+    fake_cut = 9000;
+    play(copy);
+    fake_cut = 0;
+    check(size_of(here) < 0, "a file that ends too soon is a failure, not a short file");
+}
+
+/* the far disk fills up: nothing is left there, and a move keeps its source */
+static void t_full(void)
+{
+    fake_room = 5000;
+    play("{DOWN}{DOWN}M{ENTER}{SHOT:full1}");
+    check(scr_has("No space left"), "a full disk is told");
+    play("");
+    check(size_of("work/net/SD/GAME.COM") < 0, "no part of the file is left");
+    check(size_of("work/loc/D1/GAME.COM") == 12000, "the source of a failed move stays");
+}
+
+static void t_no_delete(void)
+{
+    fake_old = 1;
+    play("{TAB}{DOWN}{DOWN}D{SHOT:nodel1}Y{SHOT:nodel2}");
+    check(scr_has("Not supported"), "firmware without DeletePath: told so");
+    check(size_of("work/net/SD/autorun.atr") == 92176, "and the file is there");
+    play("{TAB}{DOWN}{DOWN}R{CLEAR}auto.atr{ENTER}{SHOT:noren}");
+    check(scr_has("Not supported"), "firmware without RenamePath: told so");
+}
+
+static void t_remote_ops(void)
+{
+    put_file("work/net/SD/second.atr", 10, 1);
+    play("{TAB}{DOWN}{DOWN}R{CLEAR}second.atr{ENTER}{SHOT:rem1}");
+    check(scr_has("Already there"), "a rename never replaces a file");
+    check(size_of("work/net/SD/second.atr") == 10, "which stays as it was");
+    play("{TAB}Ngames{ENTER}{SHOT:rem2}");
+    check(scr_has("Already there"), "a directory that is there already");
+    /* the driver sends again what got no answer, and it has been done by then */
+    fake_twice = 1;
+    play("{TAB}{DOWN}{DOWN}R{CLEAR}new.atr{ENTER}{SHOT:rem3}");
+    check(!scr_has("Could not") && size_of("work/net/SD/new.atr") == 92176, "a rename done twice");
+    play("{TAB}{DOWN} DY{SHOT:rem4}");
+    check(!scr_has("Skip") && size_of("work/net/SD/games") < 0, "a tree deleted, each call twice");
+    fake_twice = 0;
+    play("{TAB}G{CLEAR}TNFS://host/pub/{ENTER}{END}R{CLEAR}Read Me{ENTER}NNew{ENTER}{SHOT:rem7}");
+    check(size_of("work/net/host/pub/Read Me") == 300 && size_of("work/net/host/pub/New") >= 0,
+          "a URL in capitals: rename and new directory");
+    play("G{CLEAR}ftp://host/{ENTER}{SHOT:rem5}");
+    check(scr_has("Bad address"), "a kind of place the firmware does not know");
+    play("{TAB}{DOWN}{DOWN}C{ENTER}");
+    play("G{CLEAR}tnfs://host/nowhere/{ENTER}{SHOT:rem6}");
+    check(scr_has("Not found"), "a directory that is not there");
+}
+
+/* a file's own date, and one from before there was DOS */
+static void t_dates(void)
+{
+    if (system("touch -d '2024-02-29 23:59:58 UTC' work/net/SD/autorun.atr"))
+        exit(2);
+    play("{TAB}{DOWN}{DOWN}{SHOT:date1}");
+    check(scr_has("2024-02-29") && scr_has("92176"), "date and exact size of a remote file");
+    if (system("touch -d '2100-03-01 00:00:00 UTC' work/net/SD/autorun.atr"))
+        exit(2);
+    play("{TAB}{DOWN}{DOWN}{SHOT:date2}");
+    check(scr_has("2100-03-01"), "2100 is no leap year");
+    if (system("touch -d '1979-12-31 UTC' work/net/SD/autorun.atr"))
+        exit(2);
+    play("{TAB}{DOWN}{DOWN}{SHOT:date3}");
+    check(!scr_has("1979") && !scr_has("2107") && scr_has("92176"), "no date rather than a wrong one");
+}
+#endif
 
 static void t_tags(void)
 {
@@ -163,7 +272,7 @@ static void t_tags(void)
 static void t_tree(void)
 {
     /* remote tree to the local disk, then a local tree to the SD card */
-    play("{TAB}G{CLEAR}TNFS://host/pub/{ENTER}{DOWN}{DOWN} C{SHOT:tree1}{ENTER}{SHOT:tree2}");
+    play("{TAB}G{CLEAR}TNFS://host/pub/{ENTER}" TO_DEEP " C{SHOT:tree1}{ENTER}{SHOT:tree2}");
     check(same("work/net/host/pub/deep/one.bin", "work/loc/D1/DEEP/ONE.BIN"), "tree: one.bin");
     check(same("work/net/host/pub/deep/deeper/two.bin", "work/loc/D1/DEEP/DEEPER/TWO.BIN"),
           "tree: deeper/two.bin");
@@ -192,7 +301,7 @@ static void t_rename_mkdir(void)
     check(size_of("work/loc/D1/STUFF") >= 0, "local directory made");
     play("{TAB}NNew Folder{ENTER}{SHOT:mkdir2}");
     check(size_of("work/net/SD/New Folder") >= 0, "remote directory made as typed");
-    play("{TAB}{DOWN}{DOWN}R{CLEAR}auto.atr{ENTER}{SHOT:ren2}");
+    play("{TAB}" TO_AUTO "R{CLEAR}auto.atr{ENTER}{SHOT:ren2}");
     check(size_of("work/net/SD/auto.atr") == 92176, "remote rename");
 }
 
@@ -210,7 +319,7 @@ static void t_marks(void)
     play("B{SHOT:marks1}Agames{ENTER}{SHOT:marks2}{ESC}");
     check(size_of("work/net/SD/FujiNet/ft/bookmarks") > 0, "bookmark file written");
     play("{TAB}B{SHOT:marks3}{DOWN}{DOWN}{ENTER}{SHOT:marks4}");
-    check(scr_has("TNFS://host/"), "host slot opened as a place");
+    check(scr_has(HOST_URL), "host slot opened as a place");
     play("B{ENTER}{SHOT:marks5}");
     check(scr_has("D1:"), "own bookmark opened");
     play("BDY{SHOT:marks6}{ESC}");
@@ -226,12 +335,14 @@ static void t_filter(void)
     check(scr_has("jumpman.xex") && !scr_has("Alley"), "wildcard in a typed URL");
 }
 
+#ifndef NET_NIO
 static void t_login(void)
 {
     put_text("work/net/host/.login", "thom:secret\n");
     play("G{CLEAR}FTP://host/pub/{ENTER}{SHOT:login1}thom{ENTER}secret{ENTER}{SHOT:login2}");
     check(scr_has("readme.txt"), "listing after logging in");
 }
+#endif
 
 static void t_big(void)
 {
@@ -270,6 +381,7 @@ static void t_big_noswap(void)
     check(scr_has(WIDE ? "File Number 0000" : "File Number"), "but shows what fits");
 }
 
+#ifndef NET_NIO
 static void t_old(void)
 {
     fake_old = 1;
@@ -296,15 +408,61 @@ static void t_text(void)
     check(scr_has("LETTER.TXT"), "and the panes are back");
 }
 
+#else
+/* the line ends are changed here: this computer's are CR LF */
+static void t_text(void)
+{
+    static char big[9001];
+    int idx;
+
+    put_text("work/loc/D1/LETTER.TXT", "one\r\n\r\nlone\rCR\r\r\nlast\r");
+    play("E{DOWN}{DOWN}{DOWN}C{ENTER}");
+    put_text("work/want", "one\n\nlone\rCR\r\nlast\r");
+    check(same("work/want", "work/net/SD/LETTER.TXT"), "text out: CR LF becomes LF, a lone CR stays");
+    put_text("work/net/SD/up.txt", "a\nb\r\n\n");
+    play("{TAB}F*.txt{ENTER}{DOWN}{DOWN}{DOWN}C{ENTER}");
+    put_text("work/want", "a\r\nb\r\n\r\n");
+    check(same("work/want", "work/loc/D1/UP.TXT"), "text in: LF becomes CR LF, CR LF stays");
+    /* nothing but line ends, and more of them than a buffer holds */
+    for (idx = 0; idx < 9000; ++idx)
+        big[idx] = '\n';
+    put_text("work/net/SD/up.txt", big);
+    play("{TAB}F*.txt{ENTER}{DOWN}{DOWN}{DOWN}C{ENTER}O");
+    check(size_of("work/loc/D1/UP.TXT") == 18000, "text in: twice as long");
+    play("F*.TXT{ENTER}{END}C{ENTER}");
+    check(size_of("work/net/SD/UP.TXT") == 9000, "text out: half as long");
+    play("EE{SHOT:text1}");
+    check(scr_has("bytes as they are"), "and back to bytes");
+}
+#endif
+
 static void t_help(void)
 {
     play("?{SHOT:help1} {SHOT:help2}{ESC}C{HELP}{SHOT:help3}{ESC}{SHOT:help4}{ESC}");
     check(scr_has("DOS.SYS"), "back on the panes after help");
 }
 
+/* turns of the terminal, each with a key that means nothing there */
+#define POLLS "{POLL}{UP}{POLL}{UP}{POLL}{UP}{POLL}{UP}{POLL}{UP}"
+
 static void t_term(void)
 {
+#ifdef NET_NIO
+    /* WILL ECHO twice, DO TTYPE, a subnegotiation, a doubled 255 */
+    put_text("work/net/bbs:23", "\377\373\001\377\373\001\377\375\030Welcome \377\372\030\001x\377\360"
+             "to the BBS\377\377\r\nlogin: ");
+    play("Tbbs{ENTER}" POLLS POLLS POLLS "{POLL}m{POLL}e{POLL}{ENTER}{SHOT:term0}");
+    check(scr_has("Welcome to the BBS") && scr_has("login:"), "the far end's text without its commands");
+    check(fake_sentlen == 10 && !memcmp(fake_sent, "\377\375\001\377\374\030me\r\0", 10),
+          "one yes to echo, no to the rest, a return as CR NUL");
+    play("T{POLL}{END}");
+    play("Tnowhere{ENTER}{SHOT:term5}");
+    check(scr_has("Could not connect"), "no such host");
+    play("Tssh://bbs{ENTER}{SHOT:term6}");
+    check(scr_has("Could not connect"), "a kind of line the firmware does not know");
+#else
     put_text("work/net/bbs", "Welcome to the BBS\r\nlogin: ");
+#endif
     play("Tbbs{ENTER}{SHOT:term1}{POLL}{BACK}{SHOT:term2}T{SHOT:term3}{POLL}{END}{SHOT:term4}");
     check(scr_has("DOS.SYS"), "back on the panes after the terminal");
 }
@@ -316,9 +474,15 @@ static const struct {
     { "start", t_start }, { "nav", t_nav }, { "copy_up", t_copy_up },
     { "copy_down", t_copy_down }, { "lost_read", t_lost_read }, { "tags", t_tags }, { "tree", t_tree },
     { "move_delete", t_move_delete }, { "rename_mkdir", t_rename_mkdir },
+#ifdef NET_NIO
+    { "full", t_full }, { "no_delete", t_no_delete }, { "remote_ops", t_remote_ops },
+    { "dates", t_dates },
+#else
+    { "login", t_login }, { "old", t_old }, { "atari", t_atari },
+#endif
     { "over", t_over }, { "marks", t_marks }, { "filter", t_filter },
-    { "login", t_login }, { "big", t_big }, { "big_noswap", t_big_noswap },
-    { "old", t_old }, { "atari", t_atari }, { "text", t_text }, { "help", t_help },
+    { "big", t_big }, { "big_noswap", t_big_noswap },
+    { "text", t_text }, { "help", t_help },
     { "term", t_term }
 };
 

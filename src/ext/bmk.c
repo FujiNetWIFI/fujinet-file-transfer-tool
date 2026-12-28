@@ -15,7 +15,7 @@
 #define PICK_TITLE "Bookmarks  A Add  D Delete"
 #endif
 
-#define BMK_FAR  "SD:///FujiNet/ft/bookmarks"
+#define BMK_FAR  NET_HOME "FujiNet/ft/bookmarks"
 #define BMK_NEAR "FT.BMK"
 
 static char file[32];                   /* the bookmark file's name */
@@ -36,8 +36,8 @@ static void locate(void)
         return;
     }
     if (ft_oserr == 170) {              /* card there, file not yet */
-        net_mkdir("SD:///FujiNet");
-        net_mkdir("SD:///FujiNet/ft");
+        net_mkdir(NET_HOME "FujiNet");
+        net_mkdir(NET_HOME "FujiNet/ft");
         return;
     }
     rem = 0;

@@ -35,6 +35,17 @@ extern uint8_t lay_side;
 #define SCR_MAXC SCR_COLS       /* the most columns: a row buffer's size */
 #endif
 
+/*
+ * NET_NIO: the FujiNet runs fujinet-nio, and src/nio stands in for net.c,
+ * swap.c and ext/slots.c. NET_HOME is the FujiNet's own disk, where the
+ * remote pane starts and FT keeps its files.
+ */
+#ifdef NET_NIO
+#define NET_HOME "persist:///"
+#else
+#define NET_HOME "SD:///"
+#endif
+
 /* a platform that can find itself without a FujiNet says so through this */
 #ifndef NET_THERE
 #define NET_THERE() 1
@@ -219,6 +230,10 @@ uint8_t  net_mkdir(const char *url);
 uint8_t  net_rmdir(const char *url);
 uint8_t  net_root(const char *url);
 void     net_login(const char *user, const char *pass);
+#ifdef NET_NIO
+uint8_t  nio_there(void);                       /* fujinet-nio answers (MS-DOS) */
+void     net_done(void);                        /* the program ends */
+#endif
 const char *net_error(void);
 
 /* one front for both: rem picks net_* */

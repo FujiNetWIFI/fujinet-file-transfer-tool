@@ -121,8 +121,10 @@ help-text:
 	python3 tools/mkhelp.py --ovl 3,4,8 40 src/atari/helptext.c TAB=TAB ENTER=RETURN \
 	  BKSP=DELETE HELP=HELP CLEAR=SHIFT-CLEAR BACK=OPTION END=START TAB=SELECT \
 	  PLAT=atari
-	python3 tools/mkhelp.py 80 src/msdos/helptext.c TAB=Tab ENTER=Enter \
+	python3 tools/mkhelp.py 80 src/msdos/helptext.inc TAB=Tab ENTER=Enter \
 	  BKSP=Backspace HELP=F1 CLEAR=Ctrl-Y BACK=F9 END=F10 PLAT=msdos
+	python3 tools/mkhelp.py 80 src/nio/helptext.inc TAB=Tab ENTER=Enter \
+	  BKSP=Backspace HELP=F1 CLEAR=Ctrl-Y BACK=F9 END=F10 PLAT=msdos,nio
 	python3 tools/mkhelp.py 80 src/h89-cpm/helptext.c TAB=TAB ENTER=RETURN \
 	  BKSP="BACK SPACE" HELP=f1 CLEAR=ERASE BACK=BLUE END=GRAY PLAT=h89
 	python3 tools/mkhelp.py --para --bpe 80 src/hdos/helptext.inc TAB=TAB ENTER=RETURN \
@@ -169,6 +171,15 @@ FUJINET_LIB_H89 = 5.1.1
 .PHONY: adam-fnlib
 adam-fnlib:
 	tools/z80/fnlib_adam.sh $(FNLIB_ADAM) v$(FUJINET_LIB_H89) _cache/fnlib-adam
+
+# MS-DOS with fujinet-nio: r2r/nio/msdos/ft.exe, configured by nio.mk.
+# `make nio-fnlib` first, on the host, from a fujinet-nio-lib checkout.
+FNLIB_NIO ?= $(or $(FUJINET_NIO_LIB),$(HOME)/Workspace/fujinet-nio-lib)
+.PHONY: nio-fnlib msdos-nio
+nio-fnlib:
+	tools/msdos/fnlib_nio.sh $(FNLIB_NIO) _cache/fnlib-nio
+msdos-nio:
+	$(MAKE) -f mekkogx/platforms/msdos.mk MEKKO_CONFIG=nio.mk r2r
 
 # OSI Challenger 1P: a cc65 build of its own (tools/osi/build.mk), for its
 # overlays and its two screens; fujinet-lib with an osic1p target built.

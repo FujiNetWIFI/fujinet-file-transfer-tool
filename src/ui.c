@@ -9,6 +9,12 @@
                  "L Drive|F Filter|S Scan|T Term|? Help|Q Quit"
 #endif
 
+#ifdef NET_NIO
+#define NO_SWAP "List cut short: no FujiNet disk for more"
+#else
+#define NO_SWAP "List cut short: no SD card for more"
+#endif
+
 char ui_buf[SCR_MAXC + 2];
 uint8_t hlp_topic;
 uint8_t trm_up;
@@ -385,13 +391,15 @@ void ui_load(uint8_t pan)
 
     ui_note(STY_INFO, "Reading");
     err = pan_load(pan);
+#ifndef NET_NIO
     if (err == FT_E_IO && ft_errfar && (ft_oserr == 212 || ft_oserr == 167) && cmd_login())
         err = pan_load(pan);
+#endif
     if (err != FT_OK)
         ui_fail(err, panes[pan].path);
     ui_all();
     if (panes[pan].state & PAN_CUT)
-        ui_note(STY_ERR, swp_state == SWP_NONE ? "List cut short: no SD card for more"
+        ui_note(STY_ERR, swp_state == SWP_NONE ? NO_SWAP
                                                : "List cut short");
 }
 
