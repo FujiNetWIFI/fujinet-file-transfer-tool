@@ -1,7 +1,7 @@
 # Help for FujiNet File Transfer. tools/mkhelp.py wraps it to a screen's
 # width. "@name" starts a topic, "* " an item, a blank line a paragraph.
 # {NAME} is a key's name on the platform being built. A line starting
-# "%atari " is for that platform only.
+# "%atari " is for that platform only, "%!atari " for all the others.
 
 @main
 FILE TRANSFER
@@ -26,8 +26,10 @@ other one.
 * T: terminal.
 * Q: quit.
 
-Remote places are URLs: TNFS://host/dir/ FTP://host/ SMB://host/share/
-SD:/// (the FujiNet's card) and more. Sizes of remote files are rounded.
+%!nio Remote places are URLs: TNFS://host/dir/ FTP://host/ SMB://host/share/
+%!nio SD:/// (the FujiNet's card) and more. Sizes of remote files are rounded.
+%nio Remote places are URLs: TNFS://host/dir/ and PERSIST:/// (the FujiNet's own
+%nio disk).
 
 {HELP} gives help wherever you are.
 %apple2
@@ -145,14 +147,18 @@ DOS writes it.
 A remote place is a URL: the kind of server, its name, a directory.
 
 * TNFS://host/dir/
-* FTP://host/dir/  SFTP://host/dir/
-* SMB://host/share/dir/  NFS://host/dir/
-* HTTP://host/dir/  HTTPS://host/dir/
-* SD:///dir/  the FujiNet's own card
+%!nio * FTP://host/dir/  SFTP://host/dir/
+%!nio * SMB://host/share/dir/  NFS://host/dir/
+%!nio * HTTP://host/dir/  HTTPS://host/dir/
+%!nio * SD:///dir/  the FujiNet's own card
+%nio * PERSIST:///dir/  the FujiNet's own disk: its card, or its flash with no
+%nio   card in
+%nio * SD0:///dir/  FLASH:///dir/  one of those by name
 
 End with a wildcard to show only some files: TNFS://host/disks/*.ATR
 
-If the server wants a login you are asked for it.
+%!nio If the server wants a login you are asked for it.
+%nio FTP, SMB, NFS and HTTP places are not known to this FujiNet's firmware.
 
 {TAB} picks a bookmark, {CLEAR} empties the line.
 
@@ -164,11 +170,15 @@ Places you keep by name. {ENTER} goes to the one under the cursor.
 * A: add the active pane's place.
 * D: delete the bookmark under the cursor.
 
-Names starting with > are the hosts set up in CONFIG; they are always
-listed and cannot be deleted here.
-
-Bookmarks are kept on the FujiNet's SD card, in /FujiNet/ft. With no card
-they are kept on this computer's disk.
+%!nio Names starting with > are the hosts set up in CONFIG; they are always
+%!nio listed and cannot be deleted here.
+%!nio
+%!nio Bookmarks are kept on the FujiNet's SD card, in /FujiNet/ft. With no card
+%!nio they are kept on this computer's disk.
+%nio Names starting with > are the FujiNet's own disk and the hosts used last in
+%nio CONFIG or by FHOST; they cannot be deleted here.
+%nio
+%nio Bookmarks are kept on the FujiNet's own disk, in /FujiNet/ft.
 
 @tags
 WILDCARDS
@@ -185,7 +195,8 @@ Directories are always shown, and are tagged only with Space.
 TERMINAL
 
 A plain terminal for a quick look at a server. Give a host, or a URL such
-as TELNET://host:23 or SSH://host.
+%!nio as TELNET://host:23 or SSH://host.
+%nio as TELNET://host:23 or TCP://host:port.
 
 * {BACK}: back to the panes. The connection stays open; T returns to it.
 * {END}: hang up.

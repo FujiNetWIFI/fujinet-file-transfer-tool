@@ -23,6 +23,7 @@ from the pane you are in to the other one.
 |---|---|---|
 | Atari 400/800/XL/XE | `FT.COM` + `FT.OVL`, under DOS 2.0S/2.5, MyDOS, SpartaDOS | in testing |
 | MS-DOS | `FT.EXE`, DOS 2.0 up, color or monochrome, with FUJINET.SYS or the FujiNet card's ROM | in testing |
+| MS-DOS, fujinet-nio firmware | an `FT.EXE` of its own, with fujinet-nio's FUJINET.SYS | in testing |
 | Apple II (ProDOS 8) | `FT.SYSTEM`, one file: II+, IIe, IIc, IIgs | in testing |
 | Heathkit H89 (CP/M 2.2, HDOS 2.0) | `FT.COM`; `FT.ABS` | in testing |
 | Coleco Adam (EOS, CP/M 2.2) | `ft-eos.ddp`, `ft-eos.dsk` (they boot); `FT.COM`, `ft.dsk` | in testing |
@@ -91,6 +92,19 @@ have.
 
 **MS-DOS:** `r2r/msdos/ft.exe`, by itself.
 
+**MS-DOS with fujinet-nio:** `make nio-fnlib` once, on the host (it builds
+fujinet-nio-lib's `msdos-f5` library with Open Watcom, from a checkout:
+`FNLIB_NIO=dir`), then
+
+    defoogi make msdos-nio
+
+for `r2r/nio/msdos/ft.exe`. That firmware reaches TNFS servers and its own
+disk (`PERSIST:///`, or `SD0:///` and `FLASH:///` by name); it has no FTP,
+SMB, NFS or SFTP, and cannot list an HTTP directory. Delete, rename and move
+on a remote place need firmware and a fujinet-nio-lib with FileDevice's
+DeletePath and RenamePath; without them FT says "Not supported" and a move
+leaves its source where it was. The terminal takes `TELNET://` and `TCP://`.
+
 **Apple II:** `r2r/apple2/FT.SYSTEM#FF2000` is the file (type SYS, loaded
 at $2000) for any ProDOS disk; `ft.po` is a disk that boots into it. The
 program is packed and unpacks itself; its overlays are in the same file.
@@ -126,7 +140,8 @@ the text has changed.
     make -C tests
 
 runs the whole program under gcc, with a fake FujiNet and a fake local
-disk, on seven screen shapes. A scenario is a script of keys;
+disk, on seven screen shapes, and once more as the fujinet-nio build when
+there is a fujinet-nio-lib checkout (`FNLIB_NIO=dir`). A scenario is a script of keys;
 `{SHOT:name}` in one saves the screen as text in `tests/out/<shape>/`.
 
 Each platform's build is also run live, against a FujiNet of its own in a
@@ -151,6 +166,7 @@ behind. Screenshots land in `build/rig-out/`.
     src/            the program: panes, store, copy engine, N: driver, dialogs
     src/ext/        the parts a small machine keeps in overlays
     src/<platform>/ screen, keys, local file system, memory map
+    src/nio/        files, swap and terminal line on fujinet-nio (nio.mk)
     help/           the help text, one source for every screen width
     tests/          host tests
     tools/          help, overlay and packing tools; a rig for each platform

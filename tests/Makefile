@@ -30,16 +30,37 @@ COLS_one48 = 48
 COLS_both80 = --para --bpe 80
 COLS_both40 = --para --bpe 40
 
-.PHONY: all clean $(SHAPES)
-all: $(SHAPES)
+# The build for fujinet-nio, when there is a fujinet-nio-lib checkout to
+# test it with: its FileDevice calls run against a fake (fakenio.c).
+FNLIB_NIO ?= $(or $(FUJINET_NIO_LIB),$(HOME)/Workspace/fujinet-nio-lib)
+NIO_SRC = $(addprefix $(FNLIB_NIO)/src/common/fn_file_,common.c stat.c read.c write.c \
+            mkdir.c delete.c rename.c list_pages.c)
+NIO_CORE = $(filter-out ../src/net.c ../src/swap.c ../src/ext/slots.c,$(CORE)) ../src/net.c \
+           ../src/nio/net.c ../src/nio/swap.c ../src/nio/slots.c ../src/nio/tcp.c
+ifneq ($(wildcard $(FNLIB_NIO)/src/common/fn_file_rename.c),)
+  NIO = nio80
+else
+  $(info nio80 left out: no fujinet-nio-lib with fn_file_rename in $(FNLIB_NIO))
+endif
 
-$(SHAPES): %: out/%/ft_test
+.PHONY: all clean $(SHAPES) nio80
+all: $(SHAPES) $(NIO)
+
+$(SHAPES) nio80: %: out/%/ft_test
 	cd out/$* && ./ft_test $(ONLY)
 
 out/%/ft_test: $(CORE) $(FAKE) $(wildcard ../src/*.h *.h fake/*.h) ../help/ft.help ../tools/mkhelp.py
 	mkdir -p out/$*
 	cd .. && python3 tools/mkhelp.py $(COLS_$*) tests/out/$*/helptext.c
 	$(CC) $(CFLAGS) $(DEF_$*) -DSTO_FRAMES=4 $(CORE) $(FAKE) out/$*/helptext.c -o $@
+
+out/nio80/ft_test: $(NIO_CORE) fakenio.c hostloc.c run.c $(NIO_SRC) $(wildcard ../src/*.h ../src/nio/*.h *.h) ../help/ft.help ../tools/mkhelp.py
+	mkdir -p out/nio80
+	cd .. && python3 tools/mkhelp.py 80 tests/out/nio80/helptext.c PLAT=msdos,nio
+	cd out/nio80 && $(CC) -g -w -c -I$(abspath $(FNLIB_NIO))/include $(abspath $(NIO_SRC))
+	$(CC) $(filter-out -Ifake,$(CFLAGS)) -I../src/nio -isystem $(FNLIB_NIO)/include -DNET_NIO \
+	  $(DEF_side80) -DSTO_FRAMES=4 $(NIO_CORE) fakenio.c hostloc.c run.c \
+	  $(addprefix out/nio80/,$(notdir $(NIO_SRC:.c=.o))) out/nio80/helptext.c -o $@
 
 clean:
 	rm -rf out

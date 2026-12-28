@@ -20,7 +20,8 @@ one byte each, 80h up, again and again; hlp_pairs[] holds what each such
 byte stands for.
 
 PLAT=name picks the platform: a source line starting "%name " is kept for
-that platform alone (without the mark), and dropped for the others.
+that platform alone (without the mark), and dropped for the others; "%!name "
+is for all but that one.
 """
 import sys
 import textwrap
@@ -118,7 +119,8 @@ def main():
             continue
         if line.startswith("%"):
             mark, line = (line.split(" ", 1) + [""])[:2]
-            if mark[1:] not in keys.get("PLAT", "").split(","):
+            plats = keys.get("PLAT", "").split(",")
+            if (mark[2:] in plats) if mark[1:2] == "!" else (mark[1:] not in plats):
                 continue
         if line.startswith("@"):
             name = line[1:].strip()

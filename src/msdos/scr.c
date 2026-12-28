@@ -143,6 +143,9 @@ void scr_init(void)
         uint8_t ask;
         char    mark[4];
         uint8_t unit;
+#ifdef NET_NIO
+        uint8_t version, units, slot;
+#endif
     } query;
     uint8_t drive;
 
@@ -165,6 +168,10 @@ void scr_init(void)
     scr_caret(0, 0, 0);
 
     net_there = fuji_there();
+#ifdef NET_NIO
+    if (net_there)
+        net_there = nio_there();
+#endif
     /* which drives are the FujiNet's: DOS 3.1 on, where asking is safe */
     if (net_there && (_osmajor > 3 || (_osmajor == 3 && _osminor >= 10)))
         for (drive = 1; drive <= 26; ++drive) {
@@ -174,8 +181,20 @@ void scr_init(void)
             regs.w.cx = sizeof(query);
             regs.w.dx = (unsigned) &query;
             intdos(&regs, &regs);
-            if (!regs.w.cflag && !memcmp(query.mark, "FUJI", 4))
-                fuji_slot[drive - 1] = (uint8_t) (query.unit + 1);
+            if (regs.w.cflag || memcmp(query.mark, "FUJI", 4))
+                continue;
+            fuji_slot[drive - 1] = (uint8_t) (query.unit + 1);
+#ifdef NET_NIO
+            /* a drive can be given another slot: ask which it has */
+            query.ask = 3;
+            regs.w.ax = 0x4404;
+            regs.h.bl = drive;
+            regs.w.cx = sizeof(query);
+            regs.w.dx = (unsigned) &query;
+            intdos(&regs, &regs);
+            if (!regs.w.cflag)
+                fuji_slot[drive - 1] = (uint8_t) (query.slot + 1);
+#endif
         }
 
     plat_mark[0] = 0x3C;

@@ -12,6 +12,7 @@
  * both with long lines; those are taken apart here too.
  */
 #include "ft.h"
+#ifndef NET_NIO                         /* (src/nio/net.c) */
 #include <fujinet-network.h>
 
 #ifndef NET_CHUNK
@@ -468,6 +469,7 @@ uint8_t net_rmdir(const char *url)
         return fail_ask();
     return FT_OK;
 }
+#endif
 
 /* length of "scheme://host/", the part of a URL that is never left */
 uint8_t net_root(const char *url)
@@ -485,7 +487,7 @@ uint8_t net_root(const char *url)
     return pos;
 }
 
-#ifndef OWN_LOGIN
+#if !defined(OWN_LOGIN) && !defined(NET_NIO)
 void net_login(const char *user, const char *pass)
 {
     if (!NET_THERE())

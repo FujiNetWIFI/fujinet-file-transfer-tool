@@ -5,6 +5,7 @@
  * the card. No card, no swap: the store then ends lists early.
  */
 #include "ft.h"
+#ifndef NET_NIO                         /* (src/nio/swap.c) */
 #include <fujinet-network.h>
 
 #ifndef SWP_UNIT
@@ -120,3 +121,4 @@ uint8_t swp_write(uint8_t slot, const uint8_t *buf)
         return FT_E_IO;
     return FT_OK;
 }
+#endif

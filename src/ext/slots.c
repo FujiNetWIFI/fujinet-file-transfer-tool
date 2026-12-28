@@ -3,6 +3,7 @@
  * ">name<TAB>URL". "SD" is the card; a bare name is a TNFS server.
  */
 #include "ui.h"
+#ifndef NET_NIO                         /* (src/nio/slots.c) */
 #include <fujinet-fuji.h>
 
 #define SLOTS 8
@@ -37,3 +38,4 @@ uint8_t bmk_slot(uint8_t idx, char *out)
     }
     return FT_OK;
 }
+#endif

@@ -76,6 +76,7 @@ void cmd_drives(void)
 }
 #endif
 
+#ifndef NET_NIO                         /* (that firmware has no logins) */
 /* a server refused us: ask who we are; 1 = a name and password were given */
 uint8_t cmd_login(void)
 {
@@ -89,6 +90,7 @@ uint8_t cmd_login(void)
     }
     return 0;
 }
+#endif
 
 void cmd_rename(void)
 {

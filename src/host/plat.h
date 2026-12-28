@@ -19,6 +19,11 @@ extern uint8_t scr_cols;
 #define HLP_BPE  1
 #endif
 
+#ifdef NET_NIO                  /* the fake FujiNet runs fujinet-nio (tests/fakenio.c) */
+extern int fake_lost;
+#define NIO_LOST() fake_lost
+#endif
+
 #ifndef SCR_COLS
 #define SCR_COLS 80
 #define SCR_ROWS 25
